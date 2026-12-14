@@ -4,9 +4,9 @@
  */
 
 export const PILOT_PAYMENT_METHODS = {
-  cash: 'Efectivo en entrega (Piloto sin Stripe)',
-  transfer_pilot: 'Transferencia / SPEI verificado (Piloto sin Stripe)',
-  card_future: 'Tarjeta bancaria (Stripe México — Fase posterior)'
+  cash: 'Efectivo en entrega',
+  transfer_pilot: 'Transferencia / SPEI verificado',
+  card_future: 'Tarjeta bancaria (Stripe México · próxima fase)'
 };
 
 export const PAYOUT_CALENDAR = {

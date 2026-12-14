@@ -24,7 +24,7 @@ export default function DeliScopeCard() {
             <li><strong>Peso máximo:</strong> hasta 8 kg en bicicleta · hasta 12–15 kg en motocicleta.</li>
             <li><strong>Medidas máximas:</strong> 40 × 40 × 40 cm (cerrado dentro de la caja).</li>
             <li><strong>Radio urbano:</strong> misma ciudad / zona metropolitana (≤ 10 km, sin almacenaje).</li>
-            <li><strong>Valor declarado máximo:</strong> hasta $2,500 MXN por envío en piloto.</li>
+            <li><strong>Valor declarado máximo:</strong> hasta $2,500 MXN por envío.</li>
           </ul>
         </div>
 

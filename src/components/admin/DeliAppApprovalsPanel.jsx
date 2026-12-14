@@ -175,7 +175,7 @@ export default function DeliAppApprovalsPanel() {
               DeliApp by Geobooker · Centro Operativo
             </span>
             <h2 className="mt-1 text-xl font-extrabold text-[#1b1741]">
-              Expedientes, Pedidos Piloto, Efectivo y Corte Contable Día 10
+              Expedientes, Pedidos en Vivo, Efectivo y Corte Contable Día 10
             </h2>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -223,7 +223,7 @@ export default function DeliAppApprovalsPanel() {
               <div className="mt-1 text-2xl font-extrabold text-[#5052b3]">
                 {overview.active_orders || 0} / {overview.delivered_orders || 0}
               </div>
-              <div className="text-xs text-gray-500">Piloto sin Stripe</div>
+              <div className="text-xs text-gray-500">Efectivo y SPEI</div>
             </div>
             <div className="rounded-xl border border-[#e5dfd2] bg-white p-3">
               <div className="text-xs font-semibold text-gray-500">Efectivo bajo custodia</div>
@@ -294,7 +294,7 @@ export default function DeliAppApprovalsPanel() {
         <div className="space-y-3 rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-lg font-bold text-gray-900">Pedidos piloto y conciliación de efectivo</h3>
+              <h3 className="text-lg font-bold text-gray-900">Pedidos en vivo y conciliación de efectivo</h3>
               <p className="text-sm text-gray-600">
                 Supervisa cada folio y confirma la recepción de efectivo bajo custodia antes del corte semanal.
               </p>

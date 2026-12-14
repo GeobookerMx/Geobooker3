@@ -230,6 +230,22 @@ export default function DeliApp() {
           }
         }
 
+        // En producción (sin enlace #inv= de vista previa local), nunca consultar /.netlify/functions/deli-review
+        if (!isInvitePreview) {
+          realActiveRef.current = true;
+          setKeys(['cliente', 'negocios', 'repartidor', 'tarifas', 'lanzamiento']);
+          setData({
+            orders: [],
+            open: true,
+            onMap: true,
+            pin: { label: 'Coacalco Centro' },
+            merchant: 'Borrador',
+            courier: 'Borrador',
+            available: false
+          });
+          return;
+        }
+
         const room = await session();
         const next = await query(role);
         if (live && n === seq) {
@@ -243,7 +259,7 @@ export default function DeliApp() {
 
     refresh();
     const tick = setInterval(() => {
-      if (!document.hidden && !realActiveRef.current) refresh();
+      if (!document.hidden && isInvitePreview && !realActiveRef.current) refresh();
     }, 6000);
     return () => {
       live = false;
@@ -253,6 +269,10 @@ export default function DeliApp() {
 
   async function act(cmd) {
     if (busy) return false;
+    if (!isInvitePreview) {
+      setMsg('Inicia sesión en Geobooker para guardar tu registro o confirmar un pedido real.');
+      return false;
+    }
     setBusy(true);
     setMsg('');
     try {
@@ -340,7 +360,7 @@ export default function DeliApp() {
       <div className="dl-actions" style={{ justifyContent: 'space-between', alignItems: 'center', marginTop: 0 }}>
         <div style={{ flex: 1, minWidth: 260 }}>
           <DeliBrandLockup
-            statusBadge={realState.active ? 'Cuenta Geobooker conectada · Piloto' : 'Prueba · Coacalco'}
+            statusBadge={realState.active ? 'Cuenta Geobooker conectada' : 'Vista interactiva · Coacalco'}
           />
         </div>
         <button type="button" className="dl-soft" onClick={() => setShareOpen(true)}>

@@ -118,7 +118,7 @@ export default function DeliEconomics() {
         </span>
         <h1>Calcula tu ganancia y tarifas claras</h1>
         <p>
-          Simulador transparente para <strong>repartidores</strong> y <strong>restaurantes</strong> en el piloto de México
+          Simulador transparente para <strong>repartidores</strong> y <strong>restaurantes</strong> en México
           (efectivo y SPEI verificado). Los márgenes internos y el corte contable mensual de Geobooker son exclusivos del panel administrador.
         </p>
       </div>
@@ -127,7 +127,7 @@ export default function DeliEconomics() {
         <section className="dl-card">
           <h2><Calculator size={20} /> Simulador de viaje y jornada</h2>
           <label>
-            Modalidad de cobro en el piloto
+            Modalidad de cobro
             <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)}>
               {Object.entries(PILOT_PAYMENT_METHODS).map(([k, lbl]) => (
                 <option key={k} value={k}>{lbl}</option>
@@ -279,7 +279,7 @@ export default function DeliEconomics() {
           </div>
           <label className="dl-check">
             <input type="checkbox" checked={isFounderBranch} onChange={(e) => setIsFounderBranch(e.target.checked)} />
-            <span>Aplicar bono Fundadores piloto (primeros 30 negocios verificados: hasta $600 MXN / 60 días)</span>
+            <span>Aplicar bono Fundadores (primeros 30 negocios verificados: hasta $600 MXN / 60 días)</span>
           </label>
           <dl className="dl-dl">
             <div><dt>Tarifa comercial bruta 5%</dt><dd>{formatMXN(merchantMonthPlan.rawFeeCents)}</dd></div>

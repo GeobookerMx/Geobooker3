@@ -51,3 +51,14 @@ test('deliappService courier queries never request delivery_pin_code', () => {
   );
   assert.ok(!courierOpsBlock.includes('delivery_pin_code'), 'Courier client query must never select delivery_pin_code');
 });
+
+test('Security hardening migration isolates delivery PIN into deliapp_order_secrets and blocks direct customer INSERT', () => {
+  const sql = fs.readFileSync(
+    path.join(ROOT, 'supabase/migrations/20261214210000_deliapp_security_hardening.sql'),
+    'utf8'
+  );
+  assert.ok(sql.includes('CREATE TABLE IF NOT EXISTS public.deliapp_order_secrets'));
+  assert.ok(sql.includes('ALTER TABLE public.deliapp_order_secrets ENABLE ROW LEVEL SECURITY;'));
+  assert.ok(sql.includes('CREATE POLICY deliapp_orders_insert_admin_only ON public.deliapp_orders'));
+  assert.ok(sql.includes('FROM public.deliapp_order_secrets s'));
+});

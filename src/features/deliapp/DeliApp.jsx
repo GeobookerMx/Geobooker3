@@ -363,6 +363,12 @@ export default function DeliApp() {
       </nav>
 
       {msg && <p role="status" className="dl-msg">{msg}</p>}
+      {!user?.id && ['negocios', 'repartidor'].includes(role) && !isInvitePreview && (
+        <div className="dl-subbox" style={{ marginBottom: 14 }}>
+          <strong>¿Eres dueño de negocio o repartidor?</strong> Inicia sesión con tu cuenta única de Geobooker para guardar tu expediente real, controlar tu menú, pedidos y pagos SPEI.{' '}
+          <Link to={`/login?redirect=${encodeURIComponent(route(role))}`}><strong>Iniciar sesión / Crear cuenta &rarr;</strong></Link>
+        </div>
+      )}
       {!data && !msg && <p>Cargando la vista…</p>}
 
       {data && (
@@ -447,7 +453,7 @@ export default function DeliApp() {
                   )}
 
                   {realState.merchant?.status === 'approved' && (
-                    <DeliMerchantKitchen merchant={realState.merchant} />
+                    <DeliMerchantKitchen merchant={realState.merchant} userId={user?.id} />
                   )}
                 </>
               )}

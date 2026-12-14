@@ -456,7 +456,23 @@ export async function fetchMyCustomerOrders(userId) {
     .limit(20);
 
   if (error) return [];
-  return data || [];
+  const list = data || [];
+  if (list.length === 0) return [];
+
+  // Read isolated customer delivery PIN from deliapp_order_secrets when hardening migration is applied
+  const { data: secrets } = await supabase
+    .from('deliapp_order_secrets')
+    .select('order_id, delivery_pin_code')
+    .in('order_id', list.map((o) => o.id));
+
+  if (Array.isArray(secrets) && secrets.length > 0) {
+    const pinMap = Object.fromEntries(secrets.map((s) => [s.order_id, s.delivery_pin_code]));
+    return list.map((o) => ({
+      ...o,
+      delivery_pin_code: pinMap[o.id] || o.delivery_pin_code || null
+    }));
+  }
+  return list;
 }
 
 export async function fetchMerchantOrders(merchantId) {
@@ -479,6 +495,54 @@ export async function advanceMerchantOrder(orderId, action) {
     p_order_id: orderId,
     p_action: action
   });
+  if (error) throw error;
+  return data;
+}
+
+export async function fetchMerchantMenuItems(merchantId) {
+  if (!merchantId) return [];
+  const { data, error } = await supabase
+    .from('deliapp_menu_items')
+    .select('id, name, description, price_cents, category, is_available, sort_order')
+    .eq('merchant_id', merchantId)
+    .order('sort_order', { ascending: true });
+  if (error) return [];
+  return data || [];
+}
+
+export async function toggleMerchantMenuItemAvailability({ itemId, userId, isAvailable }) {
+  const { data, error } = await supabase
+    .from('deliapp_menu_items')
+    .update({ is_available: Boolean(isAvailable) })
+    .eq('id', itemId)
+    .eq('owner_id', userId)
+    .select('*')
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+export async function addMerchantMenuItem({ merchantId, userId, name, priceMxn, category = 'Platillos', description = '' }) {
+  const cleanName = String(name || '').trim();
+  const priceCents = Math.round(Number(priceMxn || 0) * 100);
+  if (!cleanName || priceCents <= 0) {
+    throw new Error('Ingresa un nombre de platillo y un precio válido en MXN.');
+  }
+  const { data, error } = await supabase
+    .from('deliapp_menu_items')
+    .insert([
+      {
+        merchant_id: merchantId,
+        owner_id: userId,
+        name: cleanName,
+        description: description?.trim() || null,
+        price_cents: priceCents,
+        category: category?.trim() || 'Platillos',
+        is_available: true
+      }
+    ])
+    .select('*')
+    .single();
   if (error) throw error;
   return data;
 }

@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Bike,
+  Calculator,
   CheckCircle2,
   KeyRound,
   LifeBuoy,
@@ -8,6 +10,8 @@ import {
   Navigation,
   QrCode,
   RefreshCw,
+  Share2,
+  ShieldCheck,
   Wallet
 } from 'lucide-react';
 import {
@@ -19,6 +23,7 @@ import {
 } from '../../services/deliappService';
 import { formatMXN } from './economics';
 import { useCourierLocation } from './useCourierLocation';
+import DeliShareModal from './DeliShareModal';
 
 export default function DeliCourierOps({ courier }) {
   const [ops, setOps] = useState({ phase3Ready: true, offers: [], myOrders: [] });
@@ -28,6 +33,8 @@ export default function DeliCourierOps({ courier }) {
   const [qrByOrder, setQrByOrder] = useState({});
   const [remitByOrder, setRemitByOrder] = useState({});
   const [msg, setMsg] = useState('');
+  const [shareOpen, setShareOpen] = useState(false);
+  const [lastCompleted, setLastCompleted] = useState(null);
   const gps = useCourierLocation();
 
   const loadOps = async () => {
@@ -128,7 +135,14 @@ export default function DeliCourierOps({ courier }) {
             <a href="/support" className="dl-soft">
               <LifeBuoy size={15} /> Ayuda / Incidente
             </a>
+            <Link to="/deliapp/tarifas" className="dl-soft">
+              <Calculator size={15} /> Simulador de ganancias
+            </Link>
+            <button type="button" className="dl-soft" onClick={() => setShareOpen(true)}>
+              <Share2 size={15} /> Compartir App
+            </button>
           </div>
+          <DeliShareModal open={shareOpen} onClose={() => setShareOpen(false)} />
           {gps.coords && (
             <p className="dl-note">
               GPS activo · Precisión ~{gps.coords.accuracy} m ({gps.coords.lat.toFixed(4)}, {gps.coords.lng.toFixed(4)})
@@ -145,6 +159,27 @@ export default function DeliCourierOps({ courier }) {
       )}
 
       {msg && <p role="status" className="dl-msg">{msg}</p>}
+
+      {lastCompleted && (
+        <section className="dl-card" style={{ borderLeft: '5px solid #176249', background: '#f2fbf7' }}>
+          <h3><CheckCircle2 size={18} /> ¡Entrega {lastCompleted.order_code} cerrada con PIN!</h3>
+          <p className="dl-note">
+            Ganancia de ruta acreditada: <strong>{formatMXN(lastCompleted.courier_route_pay_cents)}</strong>
+            {lastCompleted.tip_cents > 0 ? ` + Propina 100% íntegra ${formatMXN(lastCompleted.tip_cents)}` : ''}.
+            {lastCompleted.payment_method === 'cash'
+              ? ` Recuerda rendir o compensar el efectivo cobrado (${formatMXN(lastCompleted.customer_total_cents)}) antes del corte martes/viernes.`
+              : ' Pago acreditado para tu próximo depósito SPEI (martes o viernes).'}
+          </p>
+          <div className="dl-actions">
+            <button type="button" className="dl-btn-yellow" onClick={() => setShareOpen(true)}>
+              <Share2 size={15} /> Compartir DeliApp con colegas
+            </button>
+            <button type="button" className="dl-soft" onClick={() => setLastCompleted(null)}>
+              Cerrar aviso
+            </button>
+          </div>
+        </section>
+      )}
 
       {activeTrips.length > 0 && (
         <section className="dl-card">
@@ -165,6 +200,15 @@ export default function DeliCourierOps({ courier }) {
                   {trip.delivery_notes ? ` (${trip.delivery_notes})` : ''}
                 </p>
               )}
+
+              <div className="dl-subbox" style={{ marginTop: 10 }}>
+                <strong><ShieldCheck size={14} /> Delimitación del envío (paso a paso):</strong>
+                <p className="dl-note" style={{ margin: '4px 0 0' }}>
+                  1) <strong>Comercio:</strong> responsable de calidad, higiene y sellado del paquete (≤ 12–15 kg / 40×40×40 cm).{' '}
+                  2) <strong>Repartidor:</strong> elige su ruta libre en Maps/Waze y traslada el empaque sellado hasta el domicilio.{' '}
+                  3) <strong>Cierre con PIN:</strong> al validar el PIN de 4 dígitos termina la entrega y se acredita el pago; Geobooker únicamente intermedia tecnológicamente el servicio urbano local.
+                </p>
+              </div>
 
               <div className="dl-actions">
                 {trip.delivery_address && (
@@ -227,7 +271,10 @@ export default function DeliCourierOps({ courier }) {
                     onClick={() =>
                       runAction(
                         trip.id,
-                        () => completeCourierDelivery(trip.id, pinByOrder[trip.id]),
+                        async () => {
+                          await completeCourierDelivery(trip.id, pinByOrder[trip.id]);
+                          setLastCompleted(trip);
+                        },
                         'Entrega completada y validada con PIN.'
                       )
                     }

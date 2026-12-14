@@ -396,6 +396,14 @@ export default function DeliClientOrder({ user, fallbackNode }) {
                   Compártelo con la persona repartidora únicamente al recibir tus alimentos.
                 </div>
               )}
+              {o.status === 'delivered' && (
+                <div className="dl-subbox" style={{ background: '#f2fbf7', borderColor: '#bfe6d4' }}>
+                  <strong>¡Gracias por pedir en DeliApp by GeoBooker!</strong> Tu entrega concluyó con PIN verificado.
+                  {o.tip_cents > 0 ? ` El 100% de tu propina (${formatMXN(o.tip_cents)}) fue asignada íntegra al repartidor.` : ''}{' '}
+                  ¿Algún detalle o faltante? <Link to="/support">Abrir aclaración</Link> ·{' '}
+                  <Link to="/deliapp/lanzamiento">Compartir DeliApp</Link>.
+                </div>
+              )}
             </article>
           ))}
         </section>

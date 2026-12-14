@@ -33,7 +33,7 @@ const DOC_REQUIREMENTS = {
   motor: [
     { key: 'driver_license', label: 'Licencia de conducir vigente', required: true },
     { key: 'circulation_card', label: 'Tarjeta de circulación (uso particular)', required: true },
-    { key: 'insurance_policy', label: 'Póliza de seguro vigente', required: true }
+    { key: 'insurance_policy', label: 'Póliza de seguro vehicular (opcional)', required: false }
   ]
 };
 
@@ -47,6 +47,7 @@ const INITIAL_DRAFT = {
   brandModel: '',
   plates: '',
   licenseExpiry: '2030-12-31',
+  insurancePolicyNumber: '',
   identity: 'INE',
   hasThermalBag: false,
   emergencyContactName: '',
@@ -452,6 +453,15 @@ export default function CourierRegistration({ act, busy, existingCourier = null,
                   min={new Date().toLocaleDateString('en-CA')}
                   value={draft.licenseExpiry}
                   onChange={(e) => update('licenseExpiry', e.target.value)}
+                />
+              </label>
+              <label>
+                No. de póliza de seguro (opcional)
+                <input
+                  maxLength={40}
+                  placeholder="Opcional si cuentas con póliza"
+                  value={draft.insurancePolicyNumber || ''}
+                  onChange={(e) => update('insurancePolicyNumber', e.target.value)}
                 />
               </label>
             </div>

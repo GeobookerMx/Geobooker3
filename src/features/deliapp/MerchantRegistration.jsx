@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Building2, Clock, FileText, Plus, ShieldCheck, Store, Trash2, Upload } from 'lucide-react';
+import { MEXICO_LOCATIONS } from './mexicoLocations';
 
 const MAX_FILE_BYTES = 8 * 1024 * 1024;
 const DOC_OPTIONS = [
@@ -11,29 +12,7 @@ const DOC_OPTIONS = [
   { key: 'constancia_fiscal', label: 'Constancia de situación fiscal (opcional)', accept: 'application/pdf,image/jpeg,image/png' }
 ];
 
-const CITIES = [
-  'Coacalco de Berriozábal',
-  'Ecatepec de Morelos',
-  'Tultitlán',
-  'Cuautitlán Izcalli',
-  'Cuautitlán',
-  'Tecámac',
-  'Zumpango',
-  'Tlalnepantla de Baz',
-  'Naucalpan de Juárez',
-  'Atizapán de Zaragoza',
-  'Nezahualcóyotl',
-  'Toluca',
-  'Ciudad de México',
-  'Guadalajara',
-  'Monterrey',
-  'Querétaro',
-  'Puebla',
-  'León',
-  'Mérida',
-  'Tijuana',
-  'Cancún'
-];
+const CITIES = MEXICO_LOCATIONS;
 
 export default function MerchantRegistration({
   act,

@@ -21,10 +21,32 @@ const CITIES = [
   'Ecatepec de Morelos',
   'Tultitlán',
   'Cuautitlán Izcalli',
+  'Cuautitlán',
+  'Tecámac',
+  'Zumpango',
+  'Tlalnepantla de Baz',
+  'Naucalpan de Juárez',
+  'Atizapán de Zaragoza',
+  'Nezahualcóyotl',
+  'Chimalhuacán',
+  'Texcoco',
+  'Toluca',
+  'Metepec',
   'Ciudad de México',
   'Guadalajara',
+  'Zapopan',
   'Monterrey',
-  'Querétaro'
+  'San Nicolás de los Garza',
+  'Querétaro',
+  'Puebla',
+  'León',
+  'Mérida',
+  'Tijuana',
+  'Cancún',
+  'Pachuca',
+  'San Luis Potosí',
+  'Aguascalientes',
+  'Morelia'
 ];
 
 const ZONES_BY_CITY = {
@@ -155,23 +177,42 @@ export default function CourierRegistration({ act, busy, existingCourier = null,
         <p>Paso 1 de 3 · Elige tu ciudad de operación y un número celular activo para avisos y entregas.</p>
         <div className="dl-subbox">
           <strong>Por qué repartir con DeliApp:</strong> mínimo <strong>$36 MXN</strong> en viajes cortos, <strong>$1.50/min</strong> de espera en cocina, <strong>100% propinas</strong> y depósitos SPEI <strong>martes y viernes</strong>.{' '}
-          <Link to="/deliapp/lanzamiento">Ver comparativa vs. otras apps</Link>.
+          <Link to="/deliapp/lanzamiento">Ver comparativa</Link> ·{' '}
+          <Link to="/deliapp/app-repartidor"><strong>Descargar App Repartidor (QR) &rarr;</strong></Link>
         </div>
 
         <div className="dl-grid">
           <label>
-            Ciudad donde repartirás
-            <select value={draft.city} onChange={(e) => update('city', e.target.value)}>
-              {CITIES.map((city) => <option key={city} value={city}>{city}</option>)}
-            </select>
+            Ciudad o municipio base (escribe o elige cualquiera en México)
+            <input
+              list="deliapp-courier-cities"
+              required
+              maxLength={90}
+              placeholder="Ej. Coacalco, Tecámac, CDMX, Puebla…"
+              value={draft.city}
+              onChange={(e) => update('city', e.target.value)}
+            />
+            <datalist id="deliapp-courier-cities">
+              {CITIES.map((city) => <option key={city} value={city} />)}
+            </datalist>
           </label>
           <label>
-            Zona preferida (opcional)
-            <select value={draft.preferredZone} onChange={(e) => update('preferredZone', e.target.value)}>
-              {zones.map((zone) => <option key={zone} value={zone}>{zone}</option>)}
-            </select>
+            Zona o colonia preferida (opcional · libre)
+            <input
+              list="deliapp-courier-zones"
+              maxLength={90}
+              placeholder="Sin preferencia (cualquier zona)"
+              value={draft.preferredZone}
+              onChange={(e) => update('preferredZone', e.target.value)}
+            />
+            <datalist id="deliapp-courier-zones">
+              {zones.map((zone) => <option key={zone} value={zone} />)}
+            </datalist>
           </label>
         </div>
+        <p className="dl-note">
+          Tu ciudad o municipio base es únicamente referencia inicial: <strong>no limita tu libertad de trabajo</strong>; podrás aceptar ofertas en cualquier municipio o ciudad donde haya comercios activos de DeliApp.
+        </p>
 
         <label>
           Celular de 10 dígitos (+52)

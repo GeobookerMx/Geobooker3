@@ -16,10 +16,23 @@ const CITIES = [
   'Ecatepec de Morelos',
   'Tultitlán',
   'Cuautitlán Izcalli',
+  'Cuautitlán',
+  'Tecámac',
+  'Zumpango',
+  'Tlalnepantla de Baz',
+  'Naucalpan de Juárez',
+  'Atizapán de Zaragoza',
+  'Nezahualcóyotl',
+  'Toluca',
   'Ciudad de México',
   'Guadalajara',
   'Monterrey',
-  'Querétaro'
+  'Querétaro',
+  'Puebla',
+  'León',
+  'Mérida',
+  'Tijuana',
+  'Cancún'
 ];
 
 export default function MerchantRegistration({
@@ -216,10 +229,18 @@ export default function MerchantRegistration({
               </select>
             </label>
             <label>
-              Ciudad / Municipio
-              <select value={form.city} onChange={(e) => update('city', e.target.value)}>
-                {CITIES.map((city) => <option key={city} value={city}>{city}</option>)}
-              </select>
+              Ciudad / Municipio (escribe o selecciona)
+              <input
+                list="deliapp-merchant-cities"
+                required
+                maxLength={90}
+                placeholder="Ej. Coacalco, Tecámac, CDMX…"
+                value={form.city}
+                onChange={(e) => update('city', e.target.value)}
+              />
+              <datalist id="deliapp-merchant-cities">
+                {CITIES.map((city) => <option key={city} value={city} />)}
+              </datalist>
             </label>
           </div>
 

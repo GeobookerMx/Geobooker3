@@ -113,6 +113,7 @@ export default function DeliLaunchKit() {
         </p>
         <div className="dl-actions">
           <Link to="/deliapp/repartidor" className="dl-soft"><Bike size={16} /> Alta de repartidor</Link>
+          <Link to="/deliapp/app-repartidor" className="dl-soft"><Rocket size={16} /> Descargar App Repartidor</Link>
           <Link to="/deliapp/negocios" className="dl-soft"><Store size={16} /> Alta de restaurante</Link>
           <Link to="/deliapp/tarifas" className="dl-soft"><TrendingUp size={16} /> Abrir simulador</Link>
         </div>
@@ -164,6 +165,7 @@ export default function DeliLaunchKit() {
           </table>
           <div className="dl-actions">
             <Link to="/deliapp/repartidor" className="dl-soft">Registrarme como repartidor &rarr;</Link>
+            <Link to="/deliapp/app-repartidor" className="dl-soft">Descargar App Repartidor (QR) &rarr;</Link>
           </div>
         </article>
 

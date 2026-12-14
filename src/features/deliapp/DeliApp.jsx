@@ -1,13 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Capacitor } from '@capacitor/core';
-import { Bike, MapPin, ShoppingBag, Store, ClipboardList, Clock, Minus, Plus, Calculator, Megaphone, Share2 } from 'lucide-react';
+import { Bike, MapPin, ShoppingBag, Store, ClipboardList, Clock, Minus, Plus, Calculator, Megaphone, Share2, Smartphone } from 'lucide-react';
 import { stores, total, money, deliveryFee } from './catalog';
 import { query, session } from './session';
 import './deli.css';
 import { DeliBrandLockup } from './DeliBrand';
 import DeliEconomics from './DeliEconomics';
 import DeliLaunchKit from './DeliLaunchKit';
+import DeliCourierDownload from './DeliCourierDownload';
 import DeliClientOrder from './DeliClientOrder';
 import DeliMerchantKitchen from './DeliMerchantKitchen';
 import DeliCourierOps from './DeliCourierOps';
@@ -33,6 +34,7 @@ const roles = {
   cliente: ['Pedir comida', ShoppingBag],
   negocios: ['Mi restaurante', Store],
   repartidor: ['Repartidor', Bike],
+  'app-repartidor': ['App Repartidor', Smartphone],
   tarifas: ['Tarifas y cortes', Calculator],
   lanzamiento: ['Lanzamiento y posts', Megaphone],
   operaciones: ['Revisión', ClipboardList]
@@ -186,10 +188,10 @@ export default function DeliApp() {
     async function refresh() {
       const n = ++seq;
       try {
-        if (role === 'tarifas' || role === 'lanzamiento') {
+        if (role === 'tarifas' || role === 'lanzamiento' || role === 'app-repartidor') {
           realActiveRef.current = Boolean(user?.id && !isInvitePreview);
           setRealState((prev) => ({ ...prev, active: Boolean(user?.id && !isInvitePreview) }));
-          setKeys(['cliente', 'negocios', 'repartidor', 'tarifas', 'lanzamiento']);
+          setKeys(['cliente', 'negocios', 'repartidor', 'app-repartidor', 'tarifas', 'lanzamiento']);
           setData({ orders: [] });
           return;
         }
@@ -208,7 +210,7 @@ export default function DeliApp() {
                 businesses,
                 docs: profileRes.documents
               });
-              setKeys(['cliente', 'negocios', 'repartidor', 'tarifas', 'lanzamiento']);
+              setKeys(['cliente', 'negocios', 'repartidor', 'app-repartidor', 'tarifas', 'lanzamiento']);
               setData({ orders: [] });
               return;
             }
@@ -223,7 +225,7 @@ export default function DeliApp() {
                 businesses: [],
                 docs: profileRes.documents
               });
-              setKeys(['cliente', 'negocios', 'repartidor', 'tarifas', 'lanzamiento']);
+              setKeys(['cliente', 'negocios', 'repartidor', 'app-repartidor', 'tarifas', 'lanzamiento']);
               setData({ orders: [] });
               return;
             }
@@ -233,7 +235,7 @@ export default function DeliApp() {
         // En producción (sin enlace #inv= de vista previa local), nunca consultar /.netlify/functions/deli-review
         if (!isInvitePreview) {
           realActiveRef.current = true;
-          setKeys(['cliente', 'negocios', 'repartidor', 'tarifas', 'lanzamiento']);
+          setKeys(['cliente', 'negocios', 'repartidor', 'app-repartidor', 'tarifas', 'lanzamiento']);
           setData({
             orders: [],
             open: true,
@@ -403,6 +405,8 @@ export default function DeliApp() {
             <DeliEconomics realMode={realState.active} />
           ) : role === 'lanzamiento' ? (
             <DeliLaunchKit />
+          ) : role === 'app-repartidor' ? (
+            <DeliCourierDownload />
           ) : (
             <>
               <div className="dl-heading">
@@ -576,9 +580,9 @@ export default function DeliApp() {
             </>
           )}
 
-          {!realState.active && !['tarifas', 'lanzamiento'].includes(role) && <Orders role={role} data={data} act={act} busy={busy} />}
+          {!realState.active && !['tarifas', 'lanzamiento', 'app-repartidor'].includes(role) && <Orders role={role} data={data} act={act} busy={busy} />}
 
-          {!realState.active && !['tarifas', 'lanzamiento'].includes(role) && keys.length > 1 && (
+          {!realState.active && !['tarifas', 'lanzamiento', 'app-repartidor'].includes(role) && keys.length > 1 && (
             <details>
               <summary>Probar este rol en otro teléfono</summary>
               <p>El enlace permite operar este rol dentro de esta prueba.</p>

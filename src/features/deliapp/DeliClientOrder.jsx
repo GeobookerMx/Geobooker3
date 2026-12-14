@@ -155,9 +155,9 @@ export default function DeliClientOrder({ user, fallbackNode }) {
     return (
       <>
         <div className="dl-msg">
-          <strong>Modo Piloto Listo:</strong> Cuando apruebes el primer restaurante en{' '}
-          <Link to="/admin/businesses">Panel Admin &rarr; Expedientes DeliApp</Link> y abra su cocina digital,
-          aparecerá automáticamente aquí para pedidos reales en efectivo o SPEI. Mientras tanto puedes probar el flujo demostrativo:
+          <strong>DeliApp listo para recibir pedidos:</strong> Cuando apruebes el primer restaurante en{' '}
+          <Link to="/admin/deliapp">Panel Admin &rarr; DeliApp Hub</Link> y abra su cocina digital,
+          aparecerá automáticamente aquí para pedidos reales en efectivo o SPEI. Mientras tanto puedes explorar la vista de ejemplo:
         </div>
         {fallbackNode}
       </>
@@ -265,7 +265,7 @@ export default function DeliClientOrder({ user, fallbackNode }) {
         </section>
 
         <form className="dl-basket" onSubmit={handleConfirmOrder}>
-          <h2><ShoppingBag size={20} /> Tu pedido piloto</h2>
+          <h2><ShoppingBag size={20} /> Tu pedido</h2>
 
           <label>
             Modalidad de entrega
@@ -280,7 +280,7 @@ export default function DeliClientOrder({ user, fallbackNode }) {
           </label>
 
           <label>
-            <Wallet size={15} /> Forma de pago (Piloto sin Stripe)
+            <Wallet size={15} /> Forma de pago
             <select
               value={paymentMethod}
               onChange={(e) => setPaymentMethod(e.target.value)}

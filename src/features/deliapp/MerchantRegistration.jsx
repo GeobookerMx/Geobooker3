@@ -329,7 +329,7 @@ export default function MerchantRegistration({
           </div>
 
           <div className="dl-subbox">
-            <strong>Plan C Híbrido (Piloto sin Stripe) y liquidación semanal</strong>
+            <strong>Plan C Híbrido y liquidación semanal</strong>
             <p className="dl-note">
               Registro web gratuito. Cuota comercial del <strong>5% sobre venta de alimentos entregados</strong> topada a <strong>$3,600 MXN/año</strong> (IVA incl.) por sucursal (luego 0%).
               Primeras <strong>30 sucursales fundadoras</strong> reciben hasta <strong>$600 MXN o 60 días</strong> bonificados. Corte dominical, estado de cuenta el lunes y depósito SPEI el <strong>miércoles</strong>.{' '}

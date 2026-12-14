@@ -122,6 +122,7 @@ const Sidebar = ({ onLogout }) => {
             title: 'Negocios y Usuarios',
             items: [
                 { path: '/admin/businesses', icon: Store, label: 'Negocios', badge: pendingBusinesses, badgeColor: 'yellow' },
+                { path: '/admin/deliapp', icon: Store, label: 'DeliApp Hub' },
                 { path: '/admin/rental-spaces', icon: Home, label: 'Espacios en renta', badge: pendingRentalSpaces, badgeColor: 'green' },
                 { path: '/admin/users', icon: Users, label: 'Usuarios' },
                 { path: '/admin/reports', icon: BarChart3, label: 'Reportes Negocios' }

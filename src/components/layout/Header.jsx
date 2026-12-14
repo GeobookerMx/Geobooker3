@@ -5,6 +5,7 @@ import { supabase } from "../../lib/supabase";
 import { useAuth } from "../../contexts/AuthContext";
 import { toast } from "react-hot-toast";
 import BrandLogo from "../common/BrandLogo.jsx";
+import DeliveryEntry from "../../features/deliapp/DeliveryEntry";
 import LanguageSelector from "../LanguageSelector.jsx";
 import { RecommendationForm } from "../recommendations";
 // Apple Guideline 3.1.1: ocultar promos de planes pagos en iOS nativo
@@ -185,6 +186,7 @@ export default function Header() {
             {t("nav.categories")}
           </Link>
 
+          {import.meta.env.VITE_DELIAPP_PREVIEW === 'true' && <DeliveryEntry/>}
           <Link
             to="/geoscore"
             data-nav-id="geoscore_desktop_nav"
@@ -379,6 +381,7 @@ export default function Header() {
         </nav>
       </div>
 
+      {import.meta.env.VITE_DELIAPP_PREVIEW === 'true' && <div className="xl:hidden px-4 pb-2"><DeliveryEntry onClick={() => setIsOpen(false)}/></div>}
       {isOpen && (
         <div className="xl:hidden bg-geoYellow shadow-inner border-t border-geoPurple/10 px-4 py-4 space-y-4 font-brand">
           {user && (

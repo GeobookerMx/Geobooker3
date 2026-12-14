@@ -1,3 +1,18 @@
+[storage.buckets.deliapp-verification]
+public = false
+file_size_limit = "8MiB"
+allowed_mime_types = ["application/pdf", "image/jpeg", "image/png"]
+
+[storage.buckets.deliapp-media-drafts]
+public = false
+file_size_limit = "8MiB"
+allowed_mime_types = ["application/pdf", "image/jpeg", "image/png", "image/webp"]
+
+[storage.buckets.deliapp-catalog]
+public = true
+file_size_limit = "2MiB"
+allowed_mime_types = ["image/jpeg", "image/webp", "image/png"]
+
 [api]
 enabled = true
 schemas = ["public", "graphql_public", "crm"]

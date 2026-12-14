@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">DeliApp: Bolsa cercana</title>
+  <desc id="desc">Bolsa de pedido blanca con asa amarilla y sello rosa sobre un fondo índigo.</desc>
+  <rect width="512" height="512" rx="112" fill="#5558C4"/>
+  <path d="M199 176v-26c0-32 25-57 57-57s57 25 57 57v26" fill="none" stroke="#F3DC2A" stroke-width="25" stroke-linecap="round"/>
+  <path d="M148 177h216l-19 229H167z" fill="#FFFFFF"/>
+  <path d="M199 176v20m114-20v20" fill="none" stroke="#5558C4" stroke-width="17" stroke-linecap="round"/>
+  <circle cx="256" cy="286" r="54" fill="#E33A60"/>
+  <path d="M230 285l18 18 37-38" fill="none" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 260" role="img" aria-labelledby="title desc">
+  <title id="title">DeliApp by Geobooker: Bolsa cercana</title>
+  <desc id="desc">Logotipo horizontal con bolsa de pedido, sello de confirmación y el nombre DeliApp.</desc>
+  <rect x="8" y="8" width="244" height="244" rx="54" fill="#5558C4"/>
+  <path d="M102 91V76c0-21 17-38 38-38s38 17 38 38v15" fill="none" stroke="#F3DC2A" stroke-width="16" stroke-linecap="round"/>
+  <path d="M68 93h144l-13 121H81z" fill="#FFFFFF"/>
+  <path d="M102 93v12m76-12v12" fill="none" stroke="#5558C4" stroke-width="11" stroke-linecap="round"/>
+  <circle cx="140" cy="151" r="32" fill="#E33A60"/>
+  <path d="M125 151l11 11 22-23" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="292" y="139" font-family="Nunito Sans, Arial, sans-serif" font-size="102" font-weight="800" letter-spacing="-3" fill="#5558C4">DeliApp</text>
+  <text x="299" y="192" font-family="Nunito Sans, Arial, sans-serif" font-size="39" font-weight="700" fill="#172447">by <tspan fill="#E33A60">Geobooker</tspan></text>
+</svg>

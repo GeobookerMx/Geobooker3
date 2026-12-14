@@ -11,43 +11,13 @@ import {
   Upload,
   UserCheck
 } from 'lucide-react';
+import { MEXICO_LOCATIONS } from './mexicoLocations';
 
 const DRAFT_KEY = 'deliapp.courier.draft.v1';
 const MAX_DOC_BYTES = 8 * 1024 * 1024;
 const ALLOWED_DOC_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
 
-const CITIES = [
-  'Coacalco de Berriozábal',
-  'Ecatepec de Morelos',
-  'Tultitlán',
-  'Cuautitlán Izcalli',
-  'Cuautitlán',
-  'Tecámac',
-  'Zumpango',
-  'Tlalnepantla de Baz',
-  'Naucalpan de Juárez',
-  'Atizapán de Zaragoza',
-  'Nezahualcóyotl',
-  'Chimalhuacán',
-  'Texcoco',
-  'Toluca',
-  'Metepec',
-  'Ciudad de México',
-  'Guadalajara',
-  'Zapopan',
-  'Monterrey',
-  'San Nicolás de los Garza',
-  'Querétaro',
-  'Puebla',
-  'León',
-  'Mérida',
-  'Tijuana',
-  'Cancún',
-  'Pachuca',
-  'San Luis Potosí',
-  'Aguascalientes',
-  'Morelia'
-];
+const CITIES = MEXICO_LOCATIONS;
 
 const ZONES_BY_CITY = {
   'Coacalco de Berriozábal': ['Sin preferencia', 'Coacalco Centro', 'Villa de las Flores', 'San Lorenzo Tetlixtac', 'Parque Residencial'],

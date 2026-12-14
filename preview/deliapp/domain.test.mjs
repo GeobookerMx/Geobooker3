@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {workspace,view,command} from './domain.mjs';
+test('Consentimiento del mapa, cocina digital y folio de entrega son independientes',()=>{
+  const {state:s}=workspace();
+  const doIt=(role,cmd)=>command(s,role,cmd);
+  const order={action:'order',store:'comal',qty:[1,0,1],mode:'delivery',key:'simulacion-1'};
+  doIt('cliente',order);doIt('cliente',order);
+  assert.equal(s.orders.length,1);assert.equal(s.orders[0].total,13500);
+  doIt('negocios',{action:'apply',open:false,onMap:true});doIt('operaciones',{action:'approve',subject:'merchant'});
+  assert.ok(view(s,'cliente').pin);assert.equal(s.open,false);
+  assert.throws(()=>doIt('cliente',{...order,key:'simulacion-2'}));
+  assert.throws(()=>doIt('cliente',{action:'setting',field:'open',value:true}));
+  doIt('negocios',{action:'setting',field:'onMap',value:false});assert.equal(view(s,'cliente').pin,null);
+  const step=(role,from)=>doIt(role,{action:'step',id:'COA-0001',from});
+  step('negocios','Recibido');step('negocios','En preparación');assert.throws(()=>step('repartidor','Listo'));
+  doIt('repartidor',{action:'apply',vehicle:'Bicicleta',identity:'INE'});doIt('operaciones',{action:'approve',subject:'courier'});
+  doIt('repartidor',{action:'availability',online:true});
+  for(const from of ['Listo','Asignado','En camino'])step('repartidor',from);
+  assert.equal(view(s,'cliente').orders[0].status,'Entregado');assert.equal(view(s,'cliente').unit,undefined);
+  doIt('negocios',{action:'setting',field:'open',value:true});doIt('cliente',{...order,key:'simulacion-2'});assert.equal(view(s,'cliente').pin,null);
+});

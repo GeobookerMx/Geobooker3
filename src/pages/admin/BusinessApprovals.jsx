@@ -5,6 +5,7 @@ import { toast } from 'react-hot-toast';
 import { Check, X, Eye, MapPin, Phone, Mail, Calendar, User, Building2, FileText, Briefcase, RotateCcw, Trash2 } from 'lucide-react';
 import { sendBusinessApprovedEmail, sendBusinessRejectedEmail } from '../../services/notificationService';
 import { useAdminAuditLog } from '../../hooks/useAdminAuditLog';
+import DeliAppApprovalsPanel from '../../components/admin/DeliAppApprovalsPanel';
 
 const TAG_LABELS = {
     pet_friendly: 'Pet Friendly',
@@ -54,6 +55,7 @@ const BusinessApprovals = () => {
     const [selectedBusiness, setSelectedBusiness] = useState(null);
     const [showModal, setShowModal] = useState(false);
     const [rentalSchemaReady, setRentalSchemaReady] = useState(true);
+    const [showDeliAppPanel, setShowDeliAppPanel] = useState(false);
 
     useEffect(() => {
         fetchBusinesses();
@@ -299,8 +301,28 @@ const BusinessApprovals = () => {
                         El panel seguirá funcionando, pero los espacios en renta no podrán filtrarse hasta que esa columna exista.
                     </div>
                 )}
+                <div className="mt-4 flex flex-wrap gap-2">
+                    <button
+                        type="button"
+                        onClick={() => setShowDeliAppPanel(false)}
+                        className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${!showDeliAppPanel ? 'bg-gray-900 text-white' : 'bg-white border border-gray-200 text-gray-700'}`}
+                    >
+                        {isRentalSpacesMode ? 'Espacios en Renta' : 'Negocios del Directorio'}
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setShowDeliAppPanel(true)}
+                        className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${showDeliAppPanel ? 'bg-indigo-700 text-white' : 'bg-white border border-gray-200 text-gray-700'}`}
+                    >
+                        Expedientes DeliApp (Restaurantes y Repartidores)
+                    </button>
+                </div>
             </div>
 
+            {showDeliAppPanel ? (
+                <DeliAppApprovalsPanel />
+            ) : (
+            <>
             {/* Filtros */}
             <div className="bg-white rounded-xl shadow-md p-4 mb-6 flex gap-4">
                 <button
@@ -481,7 +503,6 @@ const BusinessApprovals = () => {
                 </div>
             )}
 
-            {/* Modal de Detalles */}
             {showModal && selectedBusiness && (
                 <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
                     <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
@@ -743,6 +764,8 @@ const BusinessApprovals = () => {
                         </div>
                     </div>
                 </div>
+            )}
+            </>
             )}
         </div>
     );

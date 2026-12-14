@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">DeliApp: Mesa en movimiento</title>
+  <desc id="desc">Plato blanco con cubiertos índigo y una curva rosa que evoca movimiento, sobre fondo amarillo.</desc>
+  <rect width="512" height="512" rx="112" fill="#F3DC2A"/>
+  <circle cx="256" cy="256" r="146" fill="#FFFFFF"/>
+  <circle cx="256" cy="256" r="110" fill="none" stroke="#5558C4" stroke-width="20"/>
+  <path d="M206 203v72m-23-72v37c0 14 10 24 23 24s23-10 23-24v-37m-23 61v64" fill="none" stroke="#5558C4" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M294 326V203c26 5 39 27 39 57h-39" fill="none" stroke="#5558C4" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M105 354c35 40 81 60 151 60 67 0 114-20 151-60" fill="none" stroke="#E33A60" stroke-width="24" stroke-linecap="round"/>
+  <circle cx="405" cy="354" r="15" fill="#E33A60"/>
+</svg>

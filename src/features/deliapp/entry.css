@@ -1,0 +1,3 @@
+.geobooker-delivery-entry{display:inline-flex;min-height:44px;align-items:center;justify-content:center;gap:7px;padding:4px 12px;border-radius:14px;background:#fff;color:#272350;text-decoration:none;font:800 15px/1.15 'Nunito Sans',system-ui,sans-serif;white-space:nowrap;box-shadow:inset 0 0 0 1px #ddd7ad}
+.geobooker-delivery-entry img{border-radius:8px}.geobooker-delivery-entry small{font-size:13px}.geobooker-delivery-entry:hover,.geobooker-delivery-entry[aria-current=page]{background:#fff9d4}.geobooker-delivery-entry:focus-visible{outline:3px solid #5558c4;outline-offset:2px}
+@media(min-width:1280px) and (max-width:1450px){.geobooker-delivery-entry small{display:none}}

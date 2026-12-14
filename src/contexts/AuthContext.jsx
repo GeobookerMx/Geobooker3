@@ -7,6 +7,8 @@ import { observeAuthSession } from '../utils/authSessionObserver';
 
 const AuthContext = createContext(null);
 
+export const useOptionalAuth = () => useContext(AuthContext);
+
 export const useAuth = () => {
   const ctx = useContext(AuthContext);
   if (!ctx) {

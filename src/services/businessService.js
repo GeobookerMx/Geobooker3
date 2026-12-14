@@ -574,11 +574,12 @@ export async function searchBusinessesSemantically(searchQuery, userCountry = in
 }
 
 const SPACE_IMAGE_BUCKET = 'space-listing-images';
+const BUSINESS_IMAGE_BUCKET = 'business-images';
 const SPACE_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const MAX_SPACE_IMAGE_BYTES = 5 * 1024 * 1024;
 
-async function uploadSpaceListingImages(files, userId, businessId) {
-  const selectedFiles = Array.from(files || []).slice(0, 5);
+async function uploadSpaceListingImages(files, userId, businessId, bucket = SPACE_IMAGE_BUCKET, maxFiles = 5) {
+  const selectedFiles = Array.from(files || []).slice(0, maxFiles);
   if (selectedFiles.length === 0) return [];
 
   const uploadedPaths = [];
@@ -595,17 +596,17 @@ async function uploadSpaceListingImages(files, userId, businessId) {
       const randomId = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
       const path = `${userId}/${businessId}/${randomId}.${extension}`;
       const { error } = await supabase.storage
-        .from(SPACE_IMAGE_BUCKET)
+        .from(bucket)
         .upload(path, file, { cacheControl: '31536000', contentType: file.type, upsert: false });
 
       if (error) throw error;
       uploadedPaths.push(path);
     }
 
-    return uploadedPaths.map((path) => supabase.storage.from(SPACE_IMAGE_BUCKET).getPublicUrl(path).data.publicUrl);
+    return uploadedPaths.map((path) => supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl);
   } catch (error) {
     if (uploadedPaths.length > 0) {
-      await supabase.storage.from(SPACE_IMAGE_BUCKET).remove(uploadedPaths);
+      await supabase.storage.from(bucket).remove(uploadedPaths);
     }
     throw error;
   }
@@ -695,9 +696,12 @@ export async function createBusiness(form, user, options = {}) {
   }
 
   let createdBusiness = data;
-  if (form.listing_type === 'space_rental' && options.imageFiles?.length > 0) {
+  if (options.imageFiles?.length > 0) {
+    const isSpaceRental = form.listing_type === 'space_rental';
+    const targetBucket = isSpaceRental ? SPACE_IMAGE_BUCKET : BUSINESS_IMAGE_BUCKET;
+    const maxAllowed = isSpaceRental ? 5 : 1;
     try {
-      const imageUrls = await uploadSpaceListingImages(options.imageFiles, user.id, data.id);
+      const imageUrls = await uploadSpaceListingImages(options.imageFiles, user.id, data.id, targetBucket, maxAllowed);
       const { data: updatedBusiness, error: imageUpdateError } = await supabase
         .from('businesses')
         .update({ images: imageUrls })

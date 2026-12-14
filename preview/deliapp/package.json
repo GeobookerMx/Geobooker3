@@ -1,0 +1,1 @@
+{"name":"geobooker-deliapp-preview","private":true,"type":"module","dependencies":{"@netlify/blobs":"11.0.2","geobooker":"file:../.."}}

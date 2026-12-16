@@ -28,29 +28,19 @@ export function DeliBowlMark({ size = 40, className = '' }) {
 }
 
 /**
- * Approved dual brand lockup: DeliApp (#D51B4B / #5052B3) endorsed "by Geobooker".
+ * Approved dual brand lockup: official DeliApp by GeoBooker artwork (transparent PNG).
+ * Replaces clipped SVG <text textLength> that truncated to "DeliA" on Safari/WebKit.
  */
 export function DeliBrandLockup({ linked = true, statusBadge = null, to = '/deliapp' }) {
   const inner = (
     <div className="dl-brand-lockup">
-      <DeliBowlMark size={42} />
-      <span className="dl-brand-lines">
-        <svg className="dl-brand-name" viewBox="0 0 111 38" aria-hidden="true" focusable="false">
-          <text x="0" y="34" fontSize="42" textLength="110" lengthAdjust="spacingAndGlyphs">
-            <tspan fill="#D51B4B">Deli</tspan>
-            <tspan fill="#5052B3">App</tspan>
-          </text>
-        </svg>
-        <span className="dl-brand-endorsement">
-          <span>by</span>
-          <img
-            src="/images/geobooker-logo.png"
-            alt="Geobooker"
-            width="81"
-            height="22"
-          />
-        </span>
-      </span>
+      <img
+        src="/images/deliapp-by-geobooker-logo.png"
+        alt="DeliApp by GeoBooker"
+        className="dl-brand-logo-img"
+        width="132"
+        height="64"
+      />
       {statusBadge && <span className="dl-brand-status">{statusBadge}</span>}
     </div>
   );

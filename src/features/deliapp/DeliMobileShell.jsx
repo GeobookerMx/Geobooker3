@@ -5,7 +5,7 @@ import { Bike, Calculator, ShoppingBag, Store } from 'lucide-react';
 const MOBILE_TABS = [
   { key: 'cliente', label: 'Pedir', to: '/deliapp', Icon: ShoppingBag },
   { key: 'repartidor', label: 'Repartir', to: '/deliapp/repartidor', Icon: Bike },
-  { key: 'negocios', label: 'Cocina', to: '/deliapp/negocios', Icon: Store, webOnly: true },
+  { key: 'negocios', label: 'Cocina', to: '/deliapp/negocios', Icon: Store },
   { key: 'tarifas', label: 'Tarifas', to: '/deliapp/tarifas', Icon: Calculator }
 ];
 

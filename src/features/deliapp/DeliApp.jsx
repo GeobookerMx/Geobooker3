@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Capacitor } from '@capacitor/core';
-import { Bike, MapPin, ShoppingBag, Store, ClipboardList, Clock, Minus, Plus, Calculator, Megaphone, Share2, Smartphone } from 'lucide-react';
+import { Bike, MapPin, ShoppingBag, Store, ClipboardList, Clock, Minus, Plus, Calculator, Megaphone, Share2, Smartphone, Sparkles } from 'lucide-react';
 import { stores, total, money, deliveryFee } from './catalog';
 import { query, session } from './session';
 import './deli.css';
@@ -14,6 +14,7 @@ import DeliMerchantKitchen from './DeliMerchantKitchen';
 import DeliCourierOps from './DeliCourierOps';
 import DeliMobileShell from './DeliMobileShell';
 import DeliShareModal from './DeliShareModal';
+import DeliQuickRestaurantModal from './DeliQuickRestaurantModal';
 import CourierRegistration from './CourierRegistration';
 import MerchantRegistration from './MerchantRegistration';
 import { useOptionalAuth } from '../../contexts/AuthContext';
@@ -56,7 +57,7 @@ function Orders({ data, role, act, busy }) {
   return (
     <section>
       <h2>{role === 'repartidor' ? 'Ofertas y viajes' : 'Pedidos'}</h2>
-      {!data.orders.length && <p>Aquí aparecerán los folios de esta prueba.</p>}
+      {!data.orders.length && <p>Aquí aparecerán los folios de tus pedidos activos.</p>}
       {data.orders.map((o) => {
         const next = role === 'negocios' && data.merchant === 'Aprobado' && (o.status !== 'Listo' || o.mode === 'pickup')
           ? states[o.status]
@@ -114,7 +115,7 @@ function Checkout({ data, act, busy }) {
               </div>
             </article>
           ))}
-          <button className="dl-soft" aria-expanded={area} onClick={() => setArea(!area)}><MapPin size={16} /> Ver mapa de prueba</button>
+          <button className="dl-soft" aria-expanded={area} onClick={() => setArea(!area)}><MapPin size={16} /> Ver zona de entrega</button>
           {area && (
             <div className="dl-map" aria-label="Esquema de cobertura de Coacalco">
               {data.pin ? <><MapPin /><b>{data.pin.label}</b></> : <b>Sin pin público · Puedes pedir por enlace</b>}
@@ -131,10 +132,10 @@ function Checkout({ data, act, busy }) {
               <option value="delivery">Entrega a domicilio</option>
             </select>
           </label>
-          {mode === 'delivery' && <p>Destino de prueba · Coacalco Centro<br />Envío {money(deliveryFee)}</p>}
+          {mode === 'delivery' && <p>Entrega local · Cobertura en tu zona<br />Envío {money(deliveryFee)}</p>}
           <p>{qty.reduce((a, b) => a + b, 0)} artículos</p>
           <h3>Total {money(total(shop, qty, mode))}</h3>
-          <button disabled={!data.open || busy || !qty.some(Boolean)} onClick={buy}>Confirmar pedido de prueba</button>
+          <button disabled={!data.open || busy || !qty.some(Boolean)} onClick={buy}>Confirmar pedido</button>
         </section>
       </div>
     </>
@@ -167,6 +168,7 @@ export default function DeliApp() {
   const [busy, setBusy] = useState(false);
   const [invite, setInvite] = useState('');
   const [shareOpen, setShareOpen] = useState(false);
+  const [quickRegOpen, setQuickRegOpen] = useState(false);
 
   // Estado real de Geobooker <-> DeliApp cuando hay sesión autenticada y tablas migradas
   const [realState, setRealState] = useState({ active: false, merchant: null, courier: null, businesses: [], docs: [] });
@@ -183,7 +185,7 @@ export default function DeliApp() {
     realActiveRef.current = false;
     setRealState({ active: false, merchant: null, courier: null, businesses: [], docs: [] });
 
-    if (!roles[role] || (native && role === 'negocios')) return;
+    if (!roles[role]) return;
 
     async function refresh() {
       const n = ++seq;
@@ -345,14 +347,6 @@ export default function DeliApp() {
     }
   }
 
-  if (native && role === 'negocios') {
-    return (
-      <main className="dl">
-        <h1>Geobooker Negocios</h1>
-        <p>El alta de restaurantes se realiza desde el navegador en geobooker.com.mx.</p>
-      </main>
-    );
-  }
   if (!roles[role]) return <Link to="/deliapp">Volver a DeliApp</Link>;
 
   const navKeys = keys.length > 0 ? keys : Object.keys(roles);
@@ -362,18 +356,30 @@ export default function DeliApp() {
       <div className="dl-actions" style={{ justifyContent: 'space-between', alignItems: 'center', marginTop: 0 }}>
         <div style={{ flex: 1, minWidth: 260 }}>
           <DeliBrandLockup
-            statusBadge={realState.active ? 'Cuenta Geobooker conectada' : 'Vista interactiva · Coacalco'}
+            statusBadge={realState.active ? 'En vivo · México' : 'DeliApp · México'}
           />
         </div>
-        <button type="button" className="dl-soft" onClick={() => setShareOpen(true)}>
-          <Share2 size={16} /> Compartir DeliApp
-        </button>
+        <div className="dl-header-ctas">
+          <button type="button" className="dl-quick-trigger" onClick={() => setQuickRegOpen(true)}>
+            <Sparkles size={16} /> + Registra tu restaurante GRATIS
+          </button>
+          <button type="button" className="dl-soft" onClick={() => setShareOpen(true)}>
+            <Share2 size={16} /> Compartir
+          </button>
+        </div>
       </div>
 
       <DeliShareModal open={shareOpen} onClose={() => setShareOpen(false)} />
+      <DeliQuickRestaurantModal
+        open={quickRegOpen}
+        onClose={() => setQuickRegOpen(false)}
+        user={user}
+        busy={busy}
+        onQuickSubmit={handleRealMerchantSubmit}
+      />
 
       <nav aria-label="Vistas de DeliApp">
-        {navKeys.filter((k) => !(native && k === 'negocios')).map((k) => {
+        {navKeys.map((k) => {
           const [name, Icon] = roles[k];
           return (
             <Link key={k} aria-current={k === role ? 'page' : undefined} to={route(k)}>

@@ -4,6 +4,7 @@
 
 const { createClient } = require('@supabase/supabase-js');
 const { ensureCronOrAdmin } = require('./_cron-auth');
+const { getCorsHeaders, handlePreflight, rejectUnauthorizedOrigin } = require('./_cors');
 
 const supabase = createClient(
     process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL,
@@ -11,10 +12,20 @@ const supabase = createClient(
 );
 
 exports.handler = async (event) => {
+    const preflight = handlePreflight(event);
+    if (preflight) return preflight;
+    const headers = getCorsHeaders(event, {
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-store'
+    });
+    const originError = rejectUnauthorizedOrigin(event);
+    if (originError) return originError;
+
     // Verificar método
     if (event.httpMethod !== 'POST') {
         return {
             statusCode: 405,
+            headers,
             body: JSON.stringify({ error: 'Method not allowed' })
         };
     }
@@ -46,10 +57,7 @@ exports.handler = async (event) => {
 
         return {
             statusCode: 200,
-            headers: {
-                'Content-Type': 'application/json',
-                'Access-Control-Allow-Origin': '*'
-            },
+            headers,
             body: JSON.stringify({
                 success: true,
                 contacts_added: result.contacts_added,

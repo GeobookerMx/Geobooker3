@@ -1050,3 +1050,76 @@
   line-height: 1;
   margin-bottom: 10px;
 }
+
+/* Web-only friendly 3-step guide inside MerchantRegistration */
+.dl-web-guide {
+  background: linear-gradient(135deg, #1b1741 0%, #373486 100%);
+  color: #fff;
+  border-radius: 18px;
+  padding: 16px 18px;
+  margin: 12px 0 16px;
+  border: 2px solid #f8df2d;
+}
+
+.dl-web-guide-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.dl-web-guide-head h3 {
+  margin: 8px 0 0;
+  font-size: 1.15rem;
+  color: #fff;
+}
+
+.dl-web-guide-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 720px) {
+  .dl-web-guide-steps {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dl-web-guide-step {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  padding: 12px;
+}
+
+.dl-web-guide-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: #f8df2d;
+  color: #1b1741;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dl-web-guide-step strong {
+  display: block;
+  color: #f8df2d;
+  font-size: 0.92rem;
+  margin-bottom: 3px;
+}
+
+.dl-web-guide-step p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.38;
+  color: #eceeff;
+}

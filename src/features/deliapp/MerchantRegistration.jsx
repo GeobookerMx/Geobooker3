@@ -31,11 +31,11 @@ export default function MerchantRegistration({
   const [form, setForm] = useState({
     id: existingMerchant?.id || null,
     businessId: existingMerchant?.business_id || initialBusinessId || '',
-    contactName: existingMerchant?.contact_name || (isAuthenticatedMode ? '' : 'Andrea de prueba'),
-    contactEmail: existingMerchant?.contact_email || (isAuthenticatedMode ? '' : 'prueba@example.com'),
-    contactPhone: existingMerchant?.contact_phone || (isAuthenticatedMode ? '' : '5500000000'),
-    branchName: existingMerchant?.branch_name || defaultBranchName,
-    operationalAddress: existingMerchant?.operational_address || (isAuthenticatedMode ? '' : 'Punto de retiro de prueba, Coacalco'),
+    contactName: existingMerchant?.contact_name || '',
+    contactEmail: existingMerchant?.contact_email || '',
+    contactPhone: existingMerchant?.contact_phone || '',
+    branchName: existingMerchant?.branch_name || '',
+    operationalAddress: existingMerchant?.operational_address || '',
     city: existingMerchant?.city || 'Coacalco de Berriozábal',
     cuisineType: existingMerchant?.cuisine_type || 'Restaurante',
     legalEntityType: existingMerchant?.legal_entity_type || 'persona_fisica',
@@ -133,9 +133,7 @@ export default function MerchantRegistration({
     <form className="dl-card" autoComplete="off" onSubmit={handleSubmit}>
       <h2><Store size={20} /> Registro web de restaurante o comercio</h2>
       <p>
-        {isAuthenticatedMode
-          ? 'Vincula tu ficha de Geobooker (o registra tu cocina) y envía menú y documentos a revisión privada.'
-          : 'Usa ejemplos ficticios en esta vista de prueba. En operación real los datos y archivos quedan vinculados a tu cuenta de Geobooker.'}
+        Vincula tu ficha de Geobooker (o registra tu restaurante/cocina) y envía tu menú y documentos a revisión privada.
       </p>
       <div className="dl-subbox">
         <strong>Programa México 2027 (negocios independientes por local):</strong> primeros <strong>1,000 negocios</strong> = anualidad <strong>GRATIS</strong> desde el 1 de enero de 2027 · siguientes <strong>1,000</strong> = <strong>50% desc.</strong> · siguientes <strong>3,000</strong> = <strong>25% desc.</strong>{' '}

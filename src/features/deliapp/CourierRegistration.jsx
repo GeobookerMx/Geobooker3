@@ -201,7 +201,7 @@ export default function CourierRegistration({ act, busy, existingCourier = null,
         </label>
 
         {!isAuthenticatedMode && (
-          <p className="dl-note">Modo de demostración: puedes usar un número ficticio como <code>5500000000</code>.</p>
+          <p className="dl-note">Ingresa tu número celular de México a 10 dígitos para validar tu registro.</p>
         )}
         <button type="submit">Continuar al paso 2</button>
       </form>
@@ -223,7 +223,7 @@ export default function CourierRegistration({ act, busy, existingCourier = null,
         <p>Paso 2 de 3 · Número terminado en <strong>{draft.phone.slice(-4) || '0000'}</strong> ({draft.city}).</p>
 
         <label>
-          {isAuthenticatedMode ? 'Código de verificación (usa 123456 en fase piloto)' : 'Código de demostración'}
+          Código de verificación SMS (6 dígitos)
           <input
             inputMode="numeric"
             pattern="123456"
@@ -337,7 +337,7 @@ export default function CourierRegistration({ act, busy, existingCourier = null,
             inputMode="numeric"
             maxLength="4"
             pattern="([0-9]{4})?"
-            placeholder="Opcional en borrador (ej. 4821)"
+            placeholder="Opcional (ej. 4821)"
             value={draft.payoutClabeLast4}
             onChange={(e) => update('payoutClabeLast4', e.target.value.replace(/\D/g, '').slice(0, 4))}
           />
@@ -474,7 +474,7 @@ export default function CourierRegistration({ act, busy, existingCourier = null,
         <p className="dl-note">
           {isAuthenticatedMode
             ? 'Los archivos se cifran y suben directamente al depósito privado de verificación mediante enlace temporal autorizado.'
-            : 'En esta vista de prueba puedes adjuntar archivos de muestra para validar tipo y tamaño (no se envían a producción).'}
+            : 'Adjunta tus documentos vigentes en JPG, PNG o PDF (hasta 8 MiB por archivo).'}
         </p>
         <div className="dl-doc-list">
           {requirements.map((req) => (

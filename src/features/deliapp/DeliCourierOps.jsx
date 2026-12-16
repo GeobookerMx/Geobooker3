@@ -230,7 +230,7 @@ export default function DeliCourierOps({ courier }) {
               {trip.status === 'ready_for_pickup' ? (
                 <div className="dl-subbox">
                   <label>
-                    <QrCode size={15} /> Código QR de retiro del mostrador (opcional en prueba)
+                    <QrCode size={15} /> Código QR de retiro del mostrador (opcional)
                     <input
                       placeholder="Ej. QR-A1B2C3"
                       value={qrByOrder[trip.id] || ''}

@@ -5,6 +5,7 @@
  * Admin can open it and use the browser print dialog to save/send as PDF.
  */
 const { createClient } = require('@supabase/supabase-js');
+const { getCorsHeaders, handlePreflight, rejectUnauthorizedOrigin } = require('./_cors');
 
 const CONTRACT_BUCKET = 'ad-contracts';
 const LEGAL_VERSION = 'ads_terms_2026_v1';
@@ -192,14 +193,14 @@ async function requireAdmin(serviceClient, authHeader = '') {
 }
 
 exports.handler = async function handler(event) {
-  const headers = {
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Content-Type': 'application/json'
-  };
-
-  if (event.httpMethod === 'OPTIONS') return { statusCode: 200, headers, body: JSON.stringify({ ok: true }) };
+  const preflight = handlePreflight(event);
+  if (preflight) return preflight;
+  const headers = getCorsHeaders(event, {
+    'Content-Type': 'application/json',
+    'Cache-Control': 'no-store'
+  });
+  const originError = rejectUnauthorizedOrigin(event);
+  if (originError) return originError;
   if (event.httpMethod !== 'POST') return { statusCode: 405, headers, body: JSON.stringify({ error: 'Method Not Allowed' }) };
 
   try {

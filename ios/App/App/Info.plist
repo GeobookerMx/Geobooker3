@@ -82,5 +82,9 @@
 	<string>Usamos tu ubicación para mostrarte negocios cercanos a tu alrededor de forma rápida.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>Usamos tu ubicacion para mostrar negocios cercanos, calcular estudios GeoScore y mejorar resultados locales cuando uses Geobooker.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Usamos tu cámara para tomar fotos de tu negocio, menú o documentos de verificación al registrarte en Geobooker y DeliApp.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Usamos tu galería para seleccionar fotos de tu negocio, platillos o documentos de verificación en Geobooker y DeliApp.</string>
 </dict>
 </plist>

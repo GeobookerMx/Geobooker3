@@ -440,6 +440,7 @@ export default function DeliApp() {
                       initialPrivateKitchen={initialPrivateKitchen}
                       isAuthenticatedMode={true}
                       onRealSubmit={handleRealMerchantSubmit}
+                      onOpenQuickRegister={() => setQuickRegOpen(true)}
                       defaultBranchName={shop.name}
                     />
                   )}

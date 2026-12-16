@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Building2, Clock, FileText, Plus, ShieldCheck, Store, Trash2, Upload } from 'lucide-react';
+import { Capacitor } from '@capacitor/core';
+import { Building2, Clock, FileText, Plus, ShieldCheck, Sparkles, Store, Trash2, Upload } from 'lucide-react';
 import { MEXICO_LOCATIONS } from './mexicoLocations';
 
 const MAX_FILE_BYTES = 8 * 1024 * 1024;
@@ -23,9 +24,11 @@ export default function MerchantRegistration({
   initialPrivateKitchen = false,
   isAuthenticatedMode = false,
   onRealSubmit = null,
+  onOpenQuickRegister = null,
   defaultBranchName = 'Comal de la casa'
 }) {
   const navigate = useNavigate();
+  const isWeb = !Capacitor.isNativePlatform();
 
   const [publicationMode, setPublicationMode] = useState('food');
   const [form, setForm] = useState({
@@ -131,10 +134,50 @@ export default function MerchantRegistration({
 
   return (
     <form className="dl-card" autoComplete="off" onSubmit={handleSubmit}>
-      <h2><Store size={20} /> Registro web de restaurante o comercio</h2>
+      <h2><Store size={20} /> Registro de restaurante o negocio en DeliApp</h2>
       <p>
-        Vincula tu ficha de Geobooker (o registra tu restaurante/cocina) y envía tu menú y documentos a revisión privada.
+        Sube tu restaurante, cocina o comercio en minutos y empieza a recibir pedidos locales sin comisiones abusivas.
       </p>
+
+      {isWeb && (
+        <div className="dl-web-guide" aria-label="Guía fácil de registro en 3 pasos">
+          <div className="dl-web-guide-head">
+            <div>
+              <span className="dl-quick-pill"><Sparkles size={13} /> GUÍA FÁCIL · SIN COMPLICACIONES</span>
+              <h3>¡Registrar tu negocio es así de sencillo!</h3>
+            </div>
+            {onOpenQuickRegister && (
+              <button type="button" className="dl-quick-trigger" onClick={onOpenQuickRegister}>
+                <Sparkles size={15} /> Usar asistente rápido (2 min)
+              </button>
+            )}
+          </div>
+          <div className="dl-web-guide-steps">
+            <div className="dl-web-guide-step">
+              <span className="dl-web-guide-num">1</span>
+              <div>
+                <strong>Cuéntanos de tu local</strong>
+                <p>Tu nombre, WhatsApp, nombre del negocio y ciudad. Si no tienes RFC o CLABE a la mano, déjalos vacíos por ahora.</p>
+              </div>
+            </div>
+            <div className="dl-web-guide-step">
+              <span className="dl-web-guide-num">2</span>
+              <div>
+                <strong>Pon al menos 1 platillo</strong>
+                <p>Solo escribe el nombre y precio real de mostrador de tu platillo estrella. Después agregas todo tu menú.</p>
+              </div>
+            </div>
+            <div className="dl-web-guide-step">
+              <span className="dl-web-guide-num">3</span>
+              <div>
+                <strong>Envía y nosotros te activamos</strong>
+                <p>Adjunta tus fotos (si ya las tienes), activa el pin gratis en el mapa de GeoBooker y listo.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="dl-subbox">
         <strong>Programa México 2027 (negocios independientes por local):</strong> primeros <strong>1,000 negocios</strong> = anualidad <strong>GRATIS</strong> desde el 1 de enero de 2027 · siguientes <strong>1,000</strong> = <strong>50% desc.</strong> · siguientes <strong>3,000</strong> = <strong>25% desc.</strong>{' '}
         (Cadenas grandes: <Link to="/enterprise/contact">Geobooker Empresas</Link>).{' '}

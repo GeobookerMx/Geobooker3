@@ -16,6 +16,7 @@ import DeliMobileShell from './DeliMobileShell';
 import DeliShareModal from './DeliShareModal';
 import DeliQuickRestaurantModal from './DeliQuickRestaurantModal';
 import DeliWebPost from './DeliWebPost';
+import DeliAeoAnswers from './DeliAeoAnswers';
 import CourierRegistration from './CourierRegistration';
 import MerchantRegistration from './MerchantRegistration';
 import { useOptionalAuth } from '../../contexts/AuthContext';
@@ -617,6 +618,7 @@ export default function DeliApp() {
         </>
       )}
 
+      <DeliAeoAnswers role={role} />
       <DeliMobileShell activeRole={role} native={native} />
     </main>
   );

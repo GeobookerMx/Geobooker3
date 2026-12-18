@@ -14,6 +14,10 @@
   path = "/"
   function = "geo-redirect"
 
+[[edge_functions]]
+  path = "/*"
+  function = "seo-meta"
+
 # ==========================================
 # SECURITY HEADERS — All routes
 # ==========================================

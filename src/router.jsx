@@ -24,6 +24,7 @@ const DashboardHome = lazy(() => import("./pages/admin/DashboardHome.jsx"));
 const AdsManagement = lazy(() => import("./pages/admin/AdsManagement.jsx"));
 const BusinessApprovals = lazy(() => import("./pages/admin/BusinessApprovals.jsx"));
 const DeliAppHub = lazy(() => import("./pages/admin/DeliAppHub.jsx"));
+const VisibilityCaptureHub = lazy(() => import("./pages/admin/VisibilityCaptureHub.jsx"));
 const RevenuePage = lazy(() => import("./pages/admin/RevenuePage.jsx"));
 const AnalyticsPage = lazy(() => import("./pages/admin/AnalyticsPage.jsx"));
 const UsersPage = lazy(() => import("./pages/admin/UsersPage.jsx"));
@@ -139,7 +140,7 @@ export default function AppRouter() {
         <Route path="/auth/callback" element={<AuthCallback />} />
 
         <Route element={<PublicLayout />}>
-          {import.meta.env.VITE_DELIAPP_PREVIEW === 'true' && <Route path="/deliapp/*" element={<DeliApp />} />}
+          <Route path="/deliapp/*" element={<DeliApp />} />
           <Route path="/welcome" element={<WelcomePage />} />
           <Route path="/signup" element={<SignupPage />} />
           <Route path="/login" element={<LoginPage />} />
@@ -263,6 +264,7 @@ export default function AppRouter() {
           <Route path="dashboard" element={<DashboardHome />} />
           <Route path="businesses" element={<BusinessApprovals />} />
           <Route path="deliapp" element={<DeliAppHub />} />
+          <Route path="visibilidad" element={<VisibilityCaptureHub />} />
           <Route path="rental-spaces" element={<BusinessApprovals />} />
           <Route path="users" element={<UsersPage />} />
           <Route path="ads" element={<AdsManagement />} />

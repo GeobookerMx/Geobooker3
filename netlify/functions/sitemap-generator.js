@@ -25,8 +25,11 @@ const normalizePath = (path = '') => {
   return clean.startsWith('/') ? clean : '/' + clean;
 };
 
-const today = () => new Date().toISOString().split('T')[0];
-const toDate = (value) => value ? new Date(value).toISOString().split('T')[0] : today();
+const toDate = (value) => {
+  if (!value) return null;
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString().split('T')[0];
+};
 const marketSlug = (market) => String(market.id || '').replace(/^[a-z]{2}-/, '');
 const INDEXABLE_MARKETS = publicGlobalMarkets.markets.filter(
   (market) => market.status === 'active' && Number(market.currentRecords) > 0
@@ -66,6 +69,12 @@ exports.handler = async (event) => {
     ['/ai-business-search', '0.8', 'monthly'],
     ['/busqueda-con-ia-negocios', '0.8', 'monthly'],
     ['/download', '0.9', 'weekly'],
+    ['/deliapp', '0.9', 'weekly'],
+    ['/deliapp/negocios', '0.9', 'weekly'],
+    ['/deliapp/repartidor', '0.9', 'weekly'],
+    ['/deliapp/tarifas', '0.8', 'weekly'],
+    ['/deliapp/lanzamiento', '0.8', 'weekly'],
+    ['/deliapp/app-repartidor', '0.8', 'weekly'],
     ['/advertise', '0.9', 'weekly'],
     ['/enterprise', '0.9', 'weekly'],
     ['/enterprise/media-kit', '0.9', 'weekly'],
@@ -252,7 +261,7 @@ exports.handler = async (event) => {
       return [
         '  <url>',
         '    <loc>' + xmlEscape(loc) + '</loc>',
-        '    <lastmod>' + entry.lastmod + '</lastmod>',
+        ...(entry.lastmod ? ['    <lastmod>' + entry.lastmod + '</lastmod>'] : []),
         '    <changefreq>' + entry.changefreq + '</changefreq>',
         '    <priority>' + entry.priority + '</priority>',
         '    <xhtml:link rel="alternate" hreflang="' + primaryLang + '" href="' + xmlEscape(loc) + '"/>',

@@ -1123,3 +1123,43 @@
   line-height: 1.38;
   color: #eceeff;
 }
+
+/* DeliWebPost (single visitor-only web campaign post per window) */
+.dl-web-post {
+  display: grid;
+  grid-template-columns: minmax(220px, 320px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+  background: #fff;
+  border: 2px solid #f8df2d;
+  border-radius: 20px;
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 10px 28px rgba(27, 23, 65, 0.08);
+}
+
+@media (max-width: 720px) {
+  .dl-web-post {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dl-web-post-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  object-fit: cover;
+}
+
+.dl-web-post-copy h2 {
+  margin: 6px 0 8px;
+  color: #1b1741;
+  font-size: clamp(1.25rem, 2.5vw, 1.65rem);
+}
+
+.dl-web-post-copy p {
+  margin: 0 0 12px;
+  color: #36334a;
+  line-height: 1.5;
+}

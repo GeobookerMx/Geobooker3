@@ -13,6 +13,7 @@ import {
   TrendingUp
 } from 'lucide-react';
 import {
+  DELIAPP_TERMS_VERSION,
   PAYOUT_CALENDAR,
   PILOT_PAYMENT_METHODS,
   SAT_WITHHOLDING_RATES,
@@ -30,6 +31,7 @@ export default function DeliEconomics() {
   const [approachKm, setApproachKm] = useState(1);
   const [waitMinutes, setWaitMinutes] = useState(5);
   const [tipPesos, setTipPesos] = useState(15);
+  const [expensePesos, setExpensePesos] = useState(12);
   const [paymentMethod, setPaymentMethod] = useState('cash');
   const [vehicleType, setVehicleType] = useState('moto');
   const [courierHasRfc, setCourierHasRfc] = useState(true);
@@ -37,7 +39,10 @@ export default function DeliEconomics() {
   const [monthlyOrders, setMonthlyOrders] = useState(120);
   const [monthlyMerchantFoodPesos, setMonthlyMerchantFoodPesos] = useState(18000);
   const [isFounderBranch, setIsFounderBranch] = useState(true);
+  const [shareConfirmed, setShareConfirmed] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
+
+  const expenseCents = Math.max(0, Math.round(Number(expensePesos || 0) * 100));
 
   const unit = useMemo(
     () =>
@@ -47,9 +52,10 @@ export default function DeliEconomics() {
         approachKm: Number(approachKm || 0),
         waitMinutes: Number(waitMinutes || 0),
         tipCents: Math.round(Number(tipPesos || 0) * 100),
+        expenseCents,
         paymentMethod
       }),
-    [foodPesos, km, approachKm, waitMinutes, tipPesos, paymentMethod]
+    [foodPesos, km, approachKm, waitMinutes, tipPesos, expenseCents, paymentMethod]
   );
 
   const courierTaxUnit = useMemo(
@@ -98,7 +104,11 @@ export default function DeliEconomics() {
       ? window.location.origin
       : 'https://geobooker.com.mx';
   const shareUrl = `${origin}/deliapp/lanzamiento`;
-  const courierShareText = `🛵 Simulé mi ganancia en DeliApp by GeoBooker: en un viaje de ${km} km gano ${formatMXN(unit.courierTotalWithTipCents)} (con propina 100% íntegra) y depósitos SPEI martes y viernes. Explora y regístrate aquí: ${shareUrl}`;
+  const estimatedNetAfterExpensesCents = Math.max(
+    0,
+    unit.courierNetAfterUserExpensesCents - courierTaxUnit.totalWithheldCents
+  );
+  const courierShareText = `🛵 Estimación ilustrativa en DeliApp by GeoBooker (${km} km, descontando ${formatMXN(expenseCents)} de gasolina/mantenimiento e impuestos estimados): neto estimado ${formatMXN(estimatedNetAfterExpensesCents)}. El resultado real varía según ruta y demanda: ${shareUrl}`;
 
   const handleCopyCourierShare = async () => {
     try {
@@ -157,6 +167,10 @@ export default function DeliEconomics() {
               <input type="number" min={0} max={200} value={tipPesos} onChange={(e) => setTipPesos(e.target.value)} />
             </label>
             <label>
+              Gasolina y mantenimiento por viaje ($ MXN)
+              <input type="number" min={0} max={300} value={expensePesos} onChange={(e) => setExpensePesos(e.target.value)} />
+            </label>
+            <label>
               Vehículo repartidor (STPS)
               <select value={vehicleType} onChange={(e) => setVehicleType(e.target.value)}>
                 <option value="bicycle">Bicicleta / eléctrica (12% exclusión)</option>
@@ -185,37 +199,49 @@ export default function DeliEconomics() {
             <div><dt>Espera pagada en cocina ($1.50/min después de 5 min)</dt><dd>{formatMXN(unit.waitPayCents)}</dd></div>
             <div><dt>Propina voluntaria (100% íntegra para ti)</dt><dd className="dl-pos">{formatMXN(Math.round(Number(tipPesos || 0) * 100))}</dd></div>
             <div><dt><strong>Total bruto del viaje (ruta + espera + propina)</strong></dt><dd className="dl-pos"><strong>{formatMXN(unit.courierTotalWithTipCents)}</strong></dd></div>
-            <div><dt>Retención SAT sobre pago de ruta ({courierTaxUnit.label})</dt><dd className="dl-neg">-{formatMXN(courierTaxUnit.totalWithheldCents)}</dd></div>
+            <div><dt>Retención SAT estimada sobre ruta ({courierTaxUnit.label})</dt><dd className="dl-neg">-{formatMXN(courierTaxUnit.totalWithheldCents)}</dd></div>
+            <div><dt>Gastos capturados (gasolina y mantenimiento)</dt><dd className="dl-neg">-{formatMXN(expenseCents)}</dd></div>
             <div>
-              <dt><strong>Neto estimado del viaje en tu CLABE</strong></dt>
-              <dd className="dl-pos"><strong>{formatMXN(unit.courierTotalWithTipCents - courierTaxUnit.totalWithheldCents)}</strong></dd>
+              <dt><strong>Estimación neta después de gastos e impuestos</strong></dt>
+              <dd className="dl-pos"><strong>{formatMXN(estimatedNetAfterExpensesCents)}</strong></dd>
             </div>
             <div><dt>Total que paga el cliente (alimentos + envío + servicio + propina)</dt><dd>{formatMXN(unit.customerTotalCents)}</dd></div>
           </dl>
 
+          <p className="dl-note" style={{ marginTop: 10 }}>
+            <strong>Nota de estimación ({DELIAPP_TERMS_VERSION}):</strong> este cálculo descuenta únicamente los gastos de gasolina/mantenimiento que capturaste y la retención SAT estimada. Considera por separado tus datos móviles, seguro y desgaste de equipo. Un pago estimado no equivale a un pago ya liquidado.
+          </p>
+
           <div className="dl-subbox" style={{ marginTop: 14 }}>
-            <strong>Comparte esta ganancia con otros repartidores:</strong>
+            <label className="dl-check" style={{ marginBottom: 10 }}>
+              <input type="checkbox" checked={shareConfirmed} onChange={(e) => setShareConfirmed(e.target.checked)} />
+              <span>Confirmo que esta cifra es una estimación personal de ejemplo (no un ingreso garantizado) antes de compartirla.</span>
+            </label>
             <div className="dl-actions">
               <a
-                href={`https://wa.me/?text=${encodeURIComponent(courierShareText)}`}
+                href={shareConfirmed ? `https://wa.me/?text=${encodeURIComponent(courierShareText)}` : '#'}
+                aria-disabled={!shareConfirmed}
+                onClick={(e) => { if (!shareConfirmed) e.preventDefault(); }}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="dl-soft"
-                style={{ background: '#dcfce7', color: '#14532d' }}
+                style={{ background: shareConfirmed ? '#dcfce7' : '#e5e7eb', color: shareConfirmed ? '#14532d' : '#6b7280', pointerEvents: shareConfirmed ? 'auto' : 'none' }}
               >
                 <MessageCircle size={15} /> WhatsApp
               </a>
               <a
-                href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=${encodeURIComponent(courierShareText)}`}
+                href={shareConfirmed ? `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=${encodeURIComponent(courierShareText)}` : '#'}
+                aria-disabled={!shareConfirmed}
+                onClick={(e) => { if (!shareConfirmed) e.preventDefault(); }}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="dl-soft"
-                style={{ background: '#dbeafe', color: '#1e3a8a' }}
+                style={{ background: shareConfirmed ? '#dbeafe' : '#e5e7eb', color: shareConfirmed ? '#1e3a8a' : '#6b7280', pointerEvents: shareConfirmed ? 'auto' : 'none' }}
               >
                 <Facebook size={15} /> Facebook
               </a>
-              <button type="button" className="dl-btn-yellow" onClick={handleCopyCourierShare}>
-                {copiedShare ? <><Check size={15} /> ¡Copiado!</> : <><Copy size={15} /> Copiar resultado</>}
+              <button type="button" className="dl-btn-yellow" disabled={!shareConfirmed} onClick={handleCopyCourierShare}>
+                {copiedShare ? <><Check size={15} /> ¡Copiado!</> : <><Copy size={15} /> Copiar estimación</>}
               </button>
             </div>
           </div>

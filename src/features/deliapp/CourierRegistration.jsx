@@ -12,6 +12,7 @@ import {
   UserCheck
 } from 'lucide-react';
 import { MEXICO_LOCATIONS } from './mexicoLocations';
+import { getWhatsAppLink } from '../../config/contacts';
 
 const DRAFT_KEY = 'deliapp.courier.draft.v1';
 const MAX_DOC_BYTES = 8 * 1024 * 1024;
@@ -90,7 +91,7 @@ export default function CourierRegistration({ act, busy, existingCourier = null,
 
   const [files, setFiles] = useState({});
   const [fileError, setFileError] = useState('');
-  const [otpCode, setOtpCode] = useState('');
+  const [whatsappConfirmed, setWhatsappConfirmed] = useState(false);
 
   useEffect(() => {
     try {
@@ -219,28 +220,37 @@ export default function CourierRegistration({ act, busy, existingCourier = null,
         }}
       >
         {renderStepper()}
-        <h2><Phone size={20} /> Confirma tu celular</h2>
+        <h2><Phone size={20} /> Confirma tu WhatsApp operativo</h2>
         <p>Paso 2 de 3 · Número terminado en <strong>{draft.phone.slice(-4) || '0000'}</strong> ({draft.city}).</p>
 
-        <label>
-          Código de verificación SMS (6 dígitos)
+        <div className="dl-subbox">
+          <strong>Validación directa sin SMS:</strong> no enviamos mensajes SMS con costo. La verificación oficial se realiza con tu <strong>cuenta confirmada de GeoBooker</strong>, tu expediente documental del paso 3 y, si deseas agilizar tu alta, enviando un saludo por WhatsApp a nuestro equipo.
+          <div className="dl-actions" style={{ marginTop: 10 }}>
+            <a
+              href={getWhatsAppLink('humanSupport', `Hola GeoBooker, confirmo mi WhatsApp operativo (${draft.phone || 'sin número'}) para registrarme como repartidor DeliApp en ${draft.city}.`)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="dl-soft"
+              style={{ background: '#dcfce7', color: '#14532d' }}
+            >
+              Confirmar mi WhatsApp con GeoBooker &rarr;
+            </a>
+          </div>
+        </div>
+
+        <label className="dl-check">
           <input
-            inputMode="numeric"
-            pattern="123456"
-            maxLength="6"
+            type="checkbox"
             required
-            placeholder="123456"
-            value={otpCode}
-            onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-            aria-describedby="demo-code"
+            checked={whatsappConfirmed}
+            onChange={(e) => setWhatsappConfirmed(e.target.checked)}
           />
+          <span>Confirmo que este número tiene WhatsApp activo y es mío para recibir avisos operativos de DeliApp.</span>
         </label>
-        <p id="demo-code" className="dl-note">
-          Para continuar en esta etapa escribe <strong>123456</strong>. La verificación oficial de identidad y documentos se valida en el paso 3.
-        </p>
+
         <div className="dl-actions">
-          <button type="submit">Validar y pasar al expediente</button>
-          <button type="button" className="dl-soft" onClick={() => update('step', 1)}>Cambiar celular</button>
+          <button type="submit">Continuar al expediente</button>
+          <button type="button" className="dl-soft" onClick={() => update('step', 1)}>Cambiar número</button>
         </div>
       </form>
     );

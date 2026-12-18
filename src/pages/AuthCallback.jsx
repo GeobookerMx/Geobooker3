@@ -14,6 +14,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { activatePremiumPromotion } from '../services/premiumService';
 import { isPremiumPromoActive } from '../config/promotions';
 import { clearPremiumIntent, hasPremiumIntent } from '../config/premiumFlow';
+import { consumeAuthNext } from '../utils/authNavigation';
 
 const AuthCallback = () => {
     const navigate = useNavigate();
@@ -82,7 +83,8 @@ const AuthCallback = () => {
                 return activatePremiumPromotion(data.session.access_token).then(() => clearPremiumIntent());
             }).catch(() => console.warn('[AuthCallback] Premium se podrá activar desde el panel'));
         }
-        const redirectTimeoutId = setTimeout(() => navigate('/dashboard', { replace: true }), 500);
+        const targetDestination = consumeAuthNext(searchParams, '/dashboard');
+        const redirectTimeoutId = setTimeout(() => navigate(targetDestination, { replace: true }), 500);
         return () => clearTimeout(redirectTimeoutId);
     }, [user, loading, authError, navigate, searchParams, callbackErrorCode]);
 
@@ -131,6 +133,10 @@ const AuthCallback = () => {
                             {callbackError?.message || 'No se pudo completar el acceso. Puedes volver a intentarlo.'}
                         </p>
                         <button type="button" onClick={() => navigate('/login', { replace: true })} className="mt-5 min-h-[44px] rounded-xl bg-blue-600 px-6 py-3 text-white">Volver al acceso</button>
+                        <div className="mt-4 flex flex-wrap justify-center gap-3 text-sm">
+                            <button type="button" onClick={() => navigate('/deliapp/negocios', { replace: true })} className="text-blue-700 underline">Ir a DeliApp Restaurantes</button>
+                            <button type="button" onClick={() => navigate('/deliapp/repartidor', { replace: true })} className="text-blue-700 underline">Ir a DeliApp Repartidor</button>
+                        </div>
                     </>
                 )}
 

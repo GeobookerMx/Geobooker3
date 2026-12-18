@@ -11,11 +11,13 @@ import { clearPremiumIntent, getPremiumIntentPreference, rememberPremiumIntent }
 import { withAuthTimeout } from '../utils/authFlow';
 import { beginOAuthSignIn } from '../services/oauthService';
 import { getOAuthError } from '../utils/oauthErrors';
+import { buildAuthPath, readAuthNext, rememberAuthNext } from '../utils/authNavigation';
 
 const LoginPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const nextDestination = readAuthNext(searchParams, '/dashboard');
   const callbackError = getOAuthError(searchParams.toString(), window.location.hash);
   const { signIn } = useAuth();
   const isAndroid = Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
@@ -79,7 +81,7 @@ const LoginPage = () => {
           });
       }
       toast.success(t('login.welcomeBack'));
-      navigate('/dashboard', { replace: true });
+      navigate(nextDestination, { replace: true });
     } catch (error) {
       trackAuthFunnelEvent('login_error', {
         funnel: 'login',
@@ -111,8 +113,9 @@ const LoginPage = () => {
       setLoading(true);
       trackAuthFunnelEvent('oauth_start', { funnel: 'login', method: provider });
       rememberPremiumIntent(premiumPromoActive && activateFreePremiumOnLogin);
+      rememberAuthNext(nextDestination);
 
-      await beginOAuthSignIn(provider);
+      await beginOAuthSignIn(provider, { next: nextDestination });
     } catch (error) {
       trackAuthFunnelEvent('login_error', {
         funnel: 'login',
@@ -254,7 +257,7 @@ const LoginPage = () => {
           <div className="mt-6 text-center">
             <p className="text-gray-600">
               {t('login.noAccount')}{' '}
-              <Link to="/signup" className="text-blue-600 font-semibold hover:underline">
+              <Link to={buildAuthPath('/signup', nextDestination)} className="text-blue-600 font-semibold hover:underline">
                 {t('login.signUpFree')}
               </Link>
             </p>

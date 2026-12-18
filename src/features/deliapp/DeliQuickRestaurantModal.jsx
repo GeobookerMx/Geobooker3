@@ -322,7 +322,7 @@ export default function DeliQuickRestaurantModal({ open, onClose, user, busy, on
                       <strong>Último toque:</strong> inicia sesión en 1 clic con Google, Apple o correo para guardar <strong>{form.branchName}</strong> en tu cuenta única de GeoBooker.
                       <div className="dl-actions" style={{ marginTop: 10 }}>
                         <Link
-                          to="/login?redirect=%2Fdeliapp%2Fnegocios"
+                          to="/login?next=%2Fdeliapp%2Fnegocios"
                           className="dl-quick-cta"
                           onClick={() => {
                             try { localStorage.setItem(QUICK_DRAFT_KEY, JSON.stringify(form)); } catch {}

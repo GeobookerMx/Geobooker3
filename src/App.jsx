@@ -63,6 +63,7 @@ const PUBLIC_NATIVE_PATH_PREFIXES = [
   '/ciudad',
   '/category',
   '/c',
+  '/deliapp',
   '/claim',
   '/advertise',
   '/enterprise',

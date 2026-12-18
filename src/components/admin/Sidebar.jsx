@@ -114,6 +114,7 @@ const Sidebar = ({ onLogout }) => {
             items: [
                 { path: '/admin/dashboard', icon: Home, label: 'Vista General' },
                 { path: '/admin/analytics', icon: BarChart3, label: 'Analytics' },
+                { path: '/admin/visibilidad', icon: TrendingUp, label: 'Visibilidad y captación' },
                 { path: '/admin/revenue', icon: DollarSign, label: 'Ingresos' },
                 { path: 'https://clarity.microsoft.com/projects', icon: BarChart3, label: 'Clarity (Heatmaps)', external: true }
             ]

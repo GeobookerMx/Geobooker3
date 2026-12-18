@@ -41,6 +41,10 @@ const publicLinks = (origin) => [
   '- Reclamar un Negocio: ' + origin + '/claim',
   '- Publicar Espacio Comercial: ' + origin + '/space/register',
   '- Descargar App Android e iOS: ' + origin + '/download',
+  '- DeliApp by GeoBooker (pedidos locales y cobertura MX): ' + MX_ORIGIN + '/deliapp',
+  '- DeliApp Restaurantes (alta web y menú digital): ' + MX_ORIGIN + '/deliapp/negocios',
+  '- DeliApp Repartidores (requisitos, zonas y simulador): ' + MX_ORIGIN + '/deliapp/repartidor',
+  '- DeliApp Tarifas y Reglas SAT/LFT: ' + MX_ORIGIN + '/deliapp/tarifas',
   '- Geobooker Ads (Publicidad Local): ' + origin + '/advertise',
   '- Enterprise Media Kit: ' + origin + '/enterprise/media-kit',
   '- Alianzas Comerciales: ' + origin + '/enterprise/contact'

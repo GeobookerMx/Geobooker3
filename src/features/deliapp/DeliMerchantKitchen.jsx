@@ -17,6 +17,7 @@ import {
   toggleMerchantMenuItemAvailability
 } from '../../services/deliappService';
 import { formatMXN } from './economics';
+import DeliMerchantShareKit from './DeliMerchantShareKit';
 
 const STATUS_TEXT = {
   created: 'Nuevo · Por aceptar',
@@ -368,6 +369,8 @@ export default function DeliMerchantKitchen({ merchant, userId }) {
           </dl>
         </div>
       )}
+
+      <DeliMerchantShareKit merchant={merchant} />
     </section>
   );
 }

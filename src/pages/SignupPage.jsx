@@ -12,20 +12,22 @@ import { activatePremiumPromotion } from '../services/premiumService';
 import { rememberPremiumIntent } from '../config/premiumFlow';
 import { metaTrackCompleteRegistration } from '../lib/metaPixel';
 import { beginOAuthSignIn, getOAuthCallbackUrl } from '../services/oauthService';
-import { consumeAuthDestination, getAuthDestination, rememberAuthDestination } from '../utils/discoveryAccess';
+import { buildAuthPath, readAuthNext, rememberAuthNext } from '../utils/authNavigation';
 
 const SignupPage = () => {
     const { t } = useTranslation();
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
-    const destination = getAuthDestination(searchParams.get('next'));
+    const nextDestination = readAuthNext(searchParams, '/dashboard');
     const isNative = Capacitor.isNativePlatform();
     const isAndroid = Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
     const premiumPromoActive = isPremiumPromoActive();
     const [loading, setLoading] = useState(false);
+    const [pendingEmailConfirm, setPendingEmailConfirm] = useState(null);
+    const [resendCooldown, setResendCooldown] = useState(0);
     const [activateFreePremiumOnSignup, setActivateFreePremiumOnSignup] = useState(premiumPromoActive);
     const hasStartedForm = useRef(false);
-    const oauthRedirectTo = getOAuthCallbackUrl({ isNative });
+    const oauthRedirectTo = getOAuthCallbackUrl({ isNative, next: nextDestination });
     const [formData, setFormData] = useState({
         fullName: '',
         email: '',
@@ -41,6 +43,12 @@ const SignupPage = () => {
             dedupeKey: 'signup_form_view'
         });
     }, []);
+
+    useEffect(() => {
+        if (resendCooldown <= 0) return;
+        const id = setTimeout(() => setResendCooldown((v) => Math.max(0, v - 1)), 1000);
+        return () => clearTimeout(id);
+    }, [resendCooldown]);
 
     const handleChange = (e) => {
         if (!hasStartedForm.current) {
@@ -130,18 +138,23 @@ const SignupPage = () => {
                     });
                 }
 
-                // 🌍 Guardar datos de registro internacional
-                const registrationDomain = window.location.hostname;
-                const preferredLanguage = registrationDomain.includes('.mx') ? 'es' : 'en';
+                // 🌍 Guardar datos de registro internacional solo cuando ya existe sesión activa (evita fallo RLS antes de confirmar correo)
+                if (data?.session) {
+                    const registrationDomain = window.location.hostname;
+                    const preferredLanguage = registrationDomain.includes('.mx') ? 'es' : 'en';
 
-                await supabase.from('user_profiles').upsert({
-                    id: data.user.id,
-                    email: normalizedEmail,
-                    full_name: formData.fullName,
-                    preferred_language: preferredLanguage,
-                    registration_domain: registrationDomain,
-                    updated_at: new Date().toISOString()
-                }, { onConflict: 'id' });
+                    const { error: profileError } = await supabase.from('user_profiles').upsert({
+                        id: data.user.id,
+                        email: normalizedEmail,
+                        full_name: formData.fullName,
+                        preferred_language: preferredLanguage,
+                        registration_domain: registrationDomain,
+                        updated_at: new Date().toISOString()
+                    }, { onConflict: 'id' });
+                    if (!profileError) {
+                        trackAuthFunnelEvent('profile_saved', { funnel: 'signup', method: 'email', userId: data.user.id });
+                    }
+                }
             }
 
             // Enviar correo de bienvenida
@@ -193,15 +206,17 @@ const SignupPage = () => {
                 }
             }
 
-            toast.success(t('signup.success'));
-
-            setTimeout(() => {
-                if (data?.session) {
-                    navigate(consumeAuthDestination(destination), { replace: true });
-                } else {
-                    navigate(`/login?next=${encodeURIComponent(destination)}`, { replace: true });
-                }
-            }, 1200);
+            rememberAuthNext(nextDestination);
+            if (data?.session) {
+                toast.success(t('signup.success'));
+                setTimeout(() => {
+                    navigate(nextDestination, { replace: true });
+                }, 800);
+            } else {
+                setPendingEmailConfirm(normalizedEmail);
+                setResendCooldown(60);
+                toast.success('Revisa tu correo para confirmar tu cuenta.');
+            }
 
         } catch (error) {
             console.error('Error al registrarse:', error);
@@ -210,8 +225,11 @@ const SignupPage = () => {
                 method: 'email',
                 errorCode: getAuthErrorCode(error)
             });
-            if (error.message.includes('already registered')) {
-                toast.error(t('signup.errorAlreadyRegistered'));
+            const errMsg = `${error?.message || ''}`.toLowerCase();
+            if (errMsg.includes('sending confirmation email') || error?.status === 500) {
+                toast.error('No pudimos enviar el correo de confirmación en este momento. Puedes continuar con Google o Apple, o intentar de nuevo más tarde.', { duration: 8000 });
+            } else if (errMsg.includes('already registered')) {
+                toast.error('Si ya tienes una cuenta con este correo, inicia sesión o recupera tu contraseña.');
             } else {
                 toast.error(error.message || t('signup.error'));
             }
@@ -227,7 +245,9 @@ const SignupPage = () => {
             rememberPremiumIntent(premiumPromoActive && activateFreePremiumOnSignup);
             rememberAuthDestination(destination);
 
-            await beginOAuthSignIn(provider);
+            rememberMetaOAuthSignup(provider);
+            rememberAuthNext(nextDestination);
+            await beginOAuthSignIn(provider, { next: nextDestination });
         } catch (error) {
             console.error(`Error ${provider} Sign-up:`, error);
             trackAuthFunnelEvent('signup_error', {
@@ -465,11 +485,49 @@ const SignupPage = () => {
                         </>
                     )}
 
-                    {/* Link a Login */}
+                    {/* Confirmación pendiente y Link a Login */}
+                    {pendingEmailConfirm && (
+                        <div role="status" className="mt-5 rounded-xl border border-blue-200 bg-blue-50 p-4 text-left text-sm text-blue-950">
+                            <p className="font-bold">Revisa tu correo para confirmar tu cuenta</p>
+                            <p className="mt-1 text-blue-900">
+                                Si el correo es válido y no está bloqueado, recibirás un enlace de confirmación en unos minutos. Al confirmar regresarás a <strong>{nextDestination}</strong>.
+                            </p>
+                            <div className="mt-3 flex flex-wrap gap-2">
+                                <button
+                                    type="button"
+                                    disabled={resendCooldown > 0 || loading}
+                                    onClick={async () => {
+                                        try {
+                                            setLoading(true);
+                                            const { error } = await withAuthTimeout(supabase.auth.resend({
+                                                type: 'signup',
+                                                email: pendingEmailConfirm,
+                                                options: { emailRedirectTo: oauthRedirectTo }
+                                            }));
+                                            if (error) throw error;
+                                            setResendCooldown(60);
+                                            toast.success('Solicitud de reenvío aceptada.');
+                                        } catch {
+                                            toast.error('No pudimos reenviar el correo ahora. Intenta más tarde o usa Google/Apple.');
+                                        } finally {
+                                            setLoading(false);
+                                        }
+                                    }}
+                                    className="rounded-lg bg-blue-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-50"
+                                >
+                                    {resendCooldown > 0 ? `Reenviar en ${resendCooldown}s` : 'Reenviar correo'}
+                                </button>
+                                <Link to={buildAuthPath('/login', nextDestination)} className="rounded-lg border border-blue-300 bg-white px-3 py-2 text-xs font-bold text-blue-800">
+                                    Ir a iniciar sesión
+                                </Link>
+                            </div>
+                        </div>
+                    )}
+
                     <div className="mt-6 text-center">
                         <p className="text-gray-600">
                             {t('signup.alreadyHaveAccount')}{' '}
-                            <Link to="/login" className="text-blue-600 font-semibold hover:underline">
+                            <Link to={buildAuthPath('/login', nextDestination)} className="text-blue-600 font-semibold hover:underline">
                                 {t('signup.loginLink')}
                             </Link>
                         </p>

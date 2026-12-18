@@ -145,9 +145,12 @@ export function computeAnnualLaunchTier({
 export const formatMXN = (cents) =>
   new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format((Number(cents) || 0) / 100);
 
+export const DELIAPP_TERMS_VERSION = '2026-12-18-mx-v1';
+
 /**
- * Computes unit economics per order. Works both without Stripe (pilot cash/transfer)
- * and with Stripe comparison (card_future).
+ * Public order estimate for visitor/customer/courier screens.
+ * Internal margins, operating costs, reserves and contribution formulas live
+ * exclusively on the server (netlify/functions/deliapp-economics.js).
  */
 export function computeOrderEconomics({
   foodCents = 25000,
@@ -155,63 +158,39 @@ export function computeOrderEconomics({
   approachKm = 1,
   waitMinutes = 5,
   tipCents = 0,
-  paymentMethod = 'cash',
-  provisionPct = 15,
-  operatingCents = 700
+  expenseCents = 0
 } = {}) {
-  const safeFood = Math.max(0, Math.round(foodCents));
-  const extraKm = Math.max(0, Number(km) - 2);
-  const extraApproach = Math.max(0, Number(approachKm) - 1);
-  const extraWait = Math.max(0, Number(waitMinutes) - 5);
+  const safeFood = Math.max(0, Math.round(Number(foodCents) || 0));
+  const extraKm = Math.max(0, Number(km || 0) - 2);
+  const extraApproach = Math.max(0, Number(approachKm || 0) - 1);
+  const extraWait = Math.max(0, Number(waitMinutes || 0) - 5);
+  const safeTip = Math.max(0, Math.round(Number(tipCents) || 0));
+  const safeExpense = Math.max(0, Math.round(Number(expenseCents) || 0));
 
   const routePayCents = 3600 + Math.round(extraKm * 600 + extraApproach * 400);
   const waitPayCents = Math.round(extraWait * 150);
   const courierPayBeforeTipCents = routePayCents + waitPayCents;
-  const reserveCents = Math.round((courierPayBeforeTipCents * Number(provisionPct)) / 100);
+  const courierTotalWithTipCents = courierPayBeforeTipCents + safeTip;
+  const courierNetAfterUserExpensesCents = Math.max(0, courierTotalWithTipCents - safeExpense);
+
   const serviceFeeCents = Math.round(safeFood * 0.06);
-
-  // Unified minimum floor guarantees >= $4 MXN margin even if client switches to card later
-  const minimumChargesCents =
-    Math.ceil(
-      (courierPayBeforeTipCents + reserveCents + operatingCents + 400 + 5000 * 0.036) /
-        (1 / 1.16 - 0.036) /
-        100
-    ) * 100;
-
-  const baseShippingCents = 5500 + Math.round(extraKm * 1000);
-  const deliveryFeeCents = Math.max(baseShippingCents, minimumChargesCents - serviceFeeCents);
+  const deliveryFeeCents = 5500 + Math.round(extraKm * 1000);
   const chargesCents = deliveryFeeCents + serviceFeeCents;
-  const customerTotalCents = safeFood + chargesCents + Math.max(0, Math.round(tipCents));
-
-  const isCard = paymentMethod === 'card_future';
-  const processorFeeGeobookerCents = isCard ? Math.round((chargesCents + tipCents) * 0.036) : 0;
-  const processorFeeMerchantCents = isCard ? Math.round((safeFood * 0.036 + 300) * 1.16) : 0;
-
-  const netChargesExIvaCents = Math.round(chargesCents / 1.16);
-  const contributionCents =
-    netChargesExIvaCents -
-    courierPayBeforeTipCents -
-    reserveCents -
-    operatingCents -
-    processorFeeGeobookerCents;
+  const customerTotalCents = safeFood + chargesCents + safeTip;
 
   return {
+    termsVersion: DELIAPP_TERMS_VERSION,
+    isEstimate: true,
     foodCents: safeFood,
     routePayCents,
     waitPayCents,
     courierPayBeforeTipCents,
-    courierTotalWithTipCents: courierPayBeforeTipCents + Math.max(0, Math.round(tipCents)),
-    reserveCents,
-    operatingCents,
+    courierTotalWithTipCents,
+    courierNetAfterUserExpensesCents,
     serviceFeeCents,
     deliveryFeeCents,
     chargesCents,
-    minimumChargesCents,
-    customerTotalCents,
-    processorFeeGeobookerCents,
-    processorFeeMerchantCents,
-    netChargesExIvaCents,
-    contributionCents
+    customerTotalCents
   };
 }
 

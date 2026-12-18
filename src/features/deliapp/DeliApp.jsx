@@ -15,6 +15,7 @@ import DeliCourierOps from './DeliCourierOps';
 import DeliMobileShell from './DeliMobileShell';
 import DeliShareModal from './DeliShareModal';
 import DeliQuickRestaurantModal from './DeliQuickRestaurantModal';
+import DeliWebPost from './DeliWebPost';
 import CourierRegistration from './CourierRegistration';
 import MerchantRegistration from './MerchantRegistration';
 import { useOptionalAuth } from '../../contexts/AuthContext';
@@ -160,6 +161,7 @@ export default function DeliApp() {
 
   const auth = useOptionalAuth();
   const user = auth?.user || null;
+  const authLoading = Boolean(auth?.loading);
   const isInvitePreview = typeof window !== 'undefined' && window.location.hash.includes('inv=');
 
   const [data, setData] = useState(null);
@@ -391,10 +393,18 @@ export default function DeliApp() {
       </nav>
 
       {msg && <p role="status" className="dl-msg">{msg}</p>}
-      {!user?.id && ['negocios', 'repartidor'].includes(role) && !isInvitePreview && (
+      <DeliWebPost
+        role={role}
+        isNative={native}
+        isInvitePreview={isInvitePreview}
+        authLoading={authLoading}
+        userId={user?.id || null}
+      />
+      {!user?.id && ['negocios', 'repartidor'].includes(role) && !isInvitePreview && !authLoading && (
         <div className="dl-subbox" style={{ marginBottom: 14 }}>
-          <strong>¿Eres dueño de negocio o repartidor?</strong> Inicia sesión con tu cuenta única de Geobooker para guardar tu expediente real, controlar tu menú, pedidos y pagos SPEI.{' '}
-          <Link to={`/login?redirect=${encodeURIComponent(route(role))}`}><strong>Iniciar sesión / Crear cuenta &rarr;</strong></Link>
+          <strong>¿Ya tienes cuenta de Geobooker?</strong> Inicia sesión o crea tu cuenta para guardar tu expediente real, controlar tu menú, pedidos y pagos SPEI.{' '}
+          <Link to={`/login?next=${encodeURIComponent(route(role))}`}><strong>Iniciar sesión &rarr;</strong></Link>{' '}
+          · <Link to={`/signup?next=${encodeURIComponent(route(role))}`}><strong>Crear cuenta &rarr;</strong></Link>
         </div>
       )}
       {!data && !msg && <p>Cargando la vista…</p>}

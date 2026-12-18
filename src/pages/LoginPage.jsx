@@ -10,13 +10,15 @@ import { getPremiumPromoDeadlineLabel, isPremiumPromoActive } from '../config/pr
 import { clearPremiumIntent, getPremiumIntentPreference, rememberPremiumIntent } from '../config/premiumFlow';
 import { withAuthTimeout } from '../utils/authFlow';
 import { beginOAuthSignIn } from '../services/oauthService';
-import { consumeAuthDestination, getAuthDestination, rememberAuthDestination } from '../utils/discoveryAccess';
+import { getOAuthError } from '../utils/oauthErrors';
+import { buildAuthPath, readAuthNext, rememberAuthNext } from '../utils/authNavigation';
 
 const LoginPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const destination = getAuthDestination(searchParams.get('next'));
+  const nextDestination = readAuthNext(searchParams, '/dashboard');
+  const callbackError = getOAuthError(searchParams.toString(), window.location.hash);
   const { signIn } = useAuth();
   const isAndroid = Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
 
@@ -79,7 +81,7 @@ const LoginPage = () => {
           });
       }
       toast.success(t('login.welcomeBack'));
-      navigate(consumeAuthDestination(destination), { replace: true });
+      navigate(nextDestination, { replace: true });
     } catch (error) {
       trackAuthFunnelEvent('login_error', {
         funnel: 'login',
@@ -111,9 +113,9 @@ const LoginPage = () => {
       setLoading(true);
       trackAuthFunnelEvent('oauth_start', { funnel: 'login', method: provider });
       rememberPremiumIntent(premiumPromoActive && activateFreePremiumOnLogin);
-      rememberAuthDestination(destination);
+      rememberAuthNext(nextDestination);
 
-      await beginOAuthSignIn(provider);
+      await beginOAuthSignIn(provider, { next: nextDestination });
     } catch (error) {
       trackAuthFunnelEvent('login_error', {
         funnel: 'login',
@@ -249,7 +251,7 @@ const LoginPage = () => {
           <div className="mt-6 text-center">
             <p className="text-gray-600">
               {t('login.noAccount')}{' '}
-              <Link to={`/signup?next=${encodeURIComponent(destination)}`} onClick={() => rememberAuthDestination(destination)} className="text-blue-600 font-semibold hover:underline">
+              <Link to={buildAuthPath('/signup', nextDestination)} className="text-blue-600 font-semibold hover:underline">
                 {t('login.signUpFree')}
               </Link>
             </p>

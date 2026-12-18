@@ -8,17 +8,17 @@ const SHARE_PRESETS = {
   explorar: {
     label: 'Explorar DeliApp (General)',
     title: 'Explora DeliApp by GeoBooker',
-    text: 'Descubre DeliApp by GeoBooker: comida y envíos locales a precio real de mostrador, pago en efectivo o SPEI, entrega segura con PIN y mejores condiciones para repartidores y negocios de tu zona. Explóralo aquí:'
+    text: 'Descubre DeliApp by GeoBooker: pedidos y envíos locales con desglose de cargos antes de confirmar, pago en efectivo o SPEI, entrega con PIN de 4 dígitos y registro para negocios y repartidores. Explóralo aquí:'
   },
   repartidores: {
-    label: 'Invitar Repartidores ($36+ / Mar y Vie)',
+    label: 'Invitar Repartidores (Simulador)',
     title: 'Reparte con DeliApp by GeoBooker',
-    text: '¿Repartes en moto o bici? En DeliApp by GeoBooker ganas desde $36 MXN en viajes cortos, $6/km adicional, $1.50/min de espera en cocina, 100% de tus propinas íntegras y pagos SPEI martes y viernes. Explora y regístrate aquí:'
+    text: '¿Repartes en moto, bici o auto? En DeliApp by GeoBooker puedes consultar pago y distancia antes de aceptar cada entrega, estimar tus gastos en el simulador y recibir pagos SPEI conforme a las condiciones vigentes. Explora aquí:'
   },
   negocios: {
-    label: 'Invitar Negocios (1,000 gratis 2027)',
+    label: 'Invitar Negocios (Programa 2027)',
     title: 'Registra tu negocio en DeliApp by GeoBooker',
-    text: 'Los primeros 1,000 negocios registrados en México tienen anualidad GRATIS desde el 1 de enero de 2027 + opción de aparecer en el mapa de GeoBooker (después 50% y 25% de descuento). Deja de pagar 30% de comisión. Explora aquí:'
+    text: 'Conoce el programa México 2027 de DeliApp by GeoBooker: consulta si tu sucursal es elegible a anualidad promocional (sujeto a vigencia y cupos) y la opción de aparecer en el mapa de GeoBooker. Explora aquí:'
   }
 };
 

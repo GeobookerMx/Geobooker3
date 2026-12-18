@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { Capacitor } from '@capacitor/core';
 import { Building2, Clock, FileText, Plus, ShieldCheck, Sparkles, Store, Trash2, Upload } from 'lucide-react';
 import { MEXICO_LOCATIONS } from './mexicoLocations';
+import { getWhatsAppLink } from '../../config/contacts';
 
 const MAX_FILE_BYTES = 8 * 1024 * 1024;
 const DOC_OPTIONS = [
@@ -229,6 +230,16 @@ export default function MerchantRegistration({
             <label>
               Celular / WhatsApp operativo
               <input type="tel" required maxLength={15} value={form.contactPhone} onChange={(e) => update('contactPhone', e.target.value)} />
+              <small className="dl-note" style={{ marginTop: 4 }}>
+                <a
+                  href={getWhatsAppLink('humanSupport', `Hola GeoBooker, confirmo el WhatsApp de mi negocio "${form.branchName || 'Mi Restaurante'}" (${form.contactPhone || 'por confirmar'}) para alta en DeliApp.`)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ color: '#176249', fontWeight: 700 }}
+                >
+                  Validar WhatsApp de mi negocio con GeoBooker &rarr;
+                </a>
+              </small>
             </label>
           </div>
 

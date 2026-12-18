@@ -40,10 +40,19 @@ export function observeAuthSession({
     });
     subscription = result.data.subscription;
     const readRevision = revision;
-    Promise.resolve(auth.getSession()).then(({ data, error }) => {
+    Promise.resolve(auth.getSession()).then(async ({ data, error }) => {
       if (disposed || revision !== readRevision) return;
-      if (error) unavailable(error);
-      else accept(data?.session);
+      if (error) {
+        const msg = `${error?.message || ''} ${error?.code || ''}`.toLowerCase();
+        if (msg.includes('refresh token') || msg.includes('refresh_token')) {
+          try { await auth.signOut({ scope: 'local' }); } catch { /* ignore */ }
+          if (!disposed && revision === readRevision) accept(null);
+          return;
+        }
+        unavailable(error);
+      } else {
+        accept(data?.session);
+      }
     }).catch(error => {
       if (!disposed && revision === readRevision) unavailable(error);
     });

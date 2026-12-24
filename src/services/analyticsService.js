@@ -708,6 +708,11 @@ export async function trackAppDownloadIntent({ target = 'hub', platformHint = 'u
  * Registra pasos del embudo de autenticacion sin correo, nombre ni texto de error.
  * `dedupeKey` evita duplicar vistas/inicios por StrictMode o re-renderizados.
  */
+export function createFunnelAttemptId() {
+    // Correlation only; never an authentication token or user identifier.
+    return globalThis.crypto?.randomUUID?.() || `attempt-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
 export async function trackAuthFunnelEvent(eventName, {
     funnel,
     method = 'unknown',
@@ -728,14 +733,14 @@ export async function trackAuthFunnelEvent(eventName, {
         }
     }
 
-    trackEvent(eventName, { funnel, method });
-
     try {
+        trackEvent(eventName, { funnel, method });
         const attribution = getCurrentAttribution();
         const safeMetadata = Object.fromEntries(
-            Object.entries(metadata).filter(([, value]) => (
-                value === null || ['string', 'number', 'boolean'].includes(typeof value)
-            )).slice(0, 10)
+            Object.entries(metadata).filter(([key, value]) => (
+                ['source', 'native_callback', 'attempt_id', 'stage'].includes(key)
+                && (value === null || ['string', 'number', 'boolean'].includes(typeof value))
+            )).map(([key, value]) => [key, typeof value === 'string' ? value.slice(0, 80) : value])
         );
 
         const fullPayload = {
@@ -757,7 +762,7 @@ export async function trackAuthFunnelEvent(eventName, {
                     method,
                     anonymous_id: getOrCreateDeviceId(),
                     session_id: getSessionId(),
-                    error_code: errorCode ? String(errorCode).slice(0, 80) : null,
+                    error_code: errorCode ? (SAFE_AUTH_CODES.has(errorCode) ? errorCode : 'unknown_error') : null,
                     ...safeMetadata
                 }
             }
@@ -781,14 +786,37 @@ export async function trackAuthFunnelEvent(eventName, {
     }
 }
 
+const SAFE_AUTH_CODES = new Set([
+    'invalid_credentials', 'email_not_confirmed', 'already_registered', 'rate_limited',
+    'timeout', 'network_error', 'unknown_error', 'client_reference_error',
+    'confirmation_email_failed', 'server_error', 'permission_denied', 'weak_password',
+    'invalid_email', 'oauth_error', 'oauth_callback_error', 'oauth_cancelled',
+    'access_denied', 'bad_code_verifier', 'pkce_verifier_missing', 'missing_session',
+    'provider_disabled', 'refresh_token_not_found', 'refresh_token_already_used',
+    'missing_name', 'short_password', 'password_mismatch', 'terms_not_accepted',
+    'missing_category', 'missing_location', 'missing_address', 'missing_subcategory',
+    'missing_space_details', 'business_limit', 'profile_missing', 'image_upload_failed',
+    'missing_authentication', 'business_create_failed'
+]);
+
 export function getAuthErrorCode(error) {
+    const raw = String(error?.code || '').toLowerCase();
+    if (SAFE_AUTH_CODES.has(raw)) return raw;
     const message = String(error?.message || error || '').toLowerCase();
-    if (message.includes('already registered') || message.includes('already been registered')) return 'already_registered';
-    if (message.includes('invalid login') || message.includes('invalid_credentials')) return 'invalid_credentials';
-    if (message.includes('email not confirmed')) return 'email_not_confirmed';
-    if (message.includes('rate') || message.includes('too many')) return 'rate_limited';
+    if (SAFE_AUTH_CODES.has(message)) return message;
+    if (error?.name === 'ReferenceError' || message.includes('is not defined')) return 'client_reference_error';
+    if (raw === '42501' || [401, 403].includes(error?.status)) return 'permission_denied';
+    if (message.includes('already registered') || message.includes('already been registered') || raw === 'user_already_exists') return 'already_registered';
+    if (message.includes('invalid login') || raw === 'invalid_credentials') return 'invalid_credentials';
+    if (message.includes('email not confirmed') || raw === 'email_not_confirmed') return 'email_not_confirmed';
+    if (message.includes('sending confirmation email') || raw === 'email_address_not_authorized') return 'confirmation_email_failed';
+    if (raw.includes('rate_limit') || message.includes('too many') || message.includes('rate limit') || error?.status === 429) return 'rate_limited';
     if (message.includes('timeout')) return 'timeout';
+    if (raw.includes('pkce') || message.includes('code verifier')) return 'pkce_verifier_missing';
     if (message.includes('network') || message.includes('fetch')) return 'network_error';
+    if (raw === 'weak_password' || message.includes('weak password')) return 'weak_password';
+    if (raw === 'validation_failed' || raw === 'email_address_invalid') return 'invalid_email';
+    if (Number(error?.status) >= 500) return 'server_error';
     return 'unknown_error';
 }
 
@@ -848,8 +876,9 @@ export async function updateUserGrowthProfile(userId, eventType = 'login') {
     try {
         const attribution = getCurrentAttribution();
         const platform = getRuntimePlatform();
+        const { data: authData, error: authError } = await supabase.auth.getSession();
+        if (authError || authData?.session?.user?.id !== userId) return false;
         const payload = {
-            id: userId,
             last_seen_at: new Date().toISOString(),
             last_seen_platform: platform,
             last_seen_source: attribution?.utm_source || getAttributionSummary() || 'direct',
@@ -860,6 +889,7 @@ export async function updateUserGrowthProfile(userId, eventType = 'login') {
             payload.registration_platform = platform;
             payload.registration_source = attribution?.utm_source || getAttributionSummary() || 'direct';
             payload.registration_app_version = getAppVersion();
+            payload.registration_domain = window.location.hostname;
         }
 
         if (eventType === 'login') {
@@ -868,9 +898,19 @@ export async function updateUserGrowthProfile(userId, eventType = 'login') {
             payload.last_login_source = attribution?.utm_source || getAttributionSummary() || 'direct';
         }
 
-        await supabase.from('user_profiles').upsert(payload, { onConflict: 'id', ignoreDuplicates: false });
+        const { data, error } = await supabase.from('user_profiles').update(payload)
+            .eq('id', userId).select('id').maybeSingle();
+        if (error || !data?.id) {
+            void trackAuthFunnelEvent('profile_write_error', {
+                funnel: eventType, method: 'profile', userId,
+                errorCode: error ? getAuthErrorCode(error) : 'profile_missing'
+            });
+            return false;
+        }
+        return true;
     } catch (err) {
-        logger.warn('[Analytics] Failed to update growth profile:', err);
+        logger.warn('[Analytics] Failed to update growth profile:', getAuthErrorCode(err));
+        return false;
     }
 }
 

@@ -19,7 +19,8 @@ import { supabase } from '../lib/supabase';
 import { GOOGLE_MAPS_API_KEY } from '../config/supabase';
 import UpgradeRequiredModal from '../components/modals/UpgradeRequiredModal';
 import { isPremiumPromoActive } from '../config/promotions';
-import { trackBusinessCreated } from '../services/analyticsService';
+import { buildAuthPath } from '../utils/authNavigation';
+import { trackBusinessCreated, trackAuthFunnelEvent, getAuthErrorCode, createFunnelAttemptId } from '../services/analyticsService';
 
 const mapContainerStyle = {
   width: "100%",
@@ -167,6 +168,7 @@ export default function BusinessFormPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const mapRef = useRef(null);
+  const formStarted = useRef(false);
 
   const { isLoaded } = useSharedGoogleMaps();
   const [publicationType, setPublicationType] = useState(location.pathname.startsWith('/space/') ? 'space_rental' : 'business');
@@ -210,6 +212,18 @@ export default function BusinessFormPage() {
   });
 
   const [submitting, setSubmitting] = useState(false);
+  const trackBusinessStep = (eventName, errorCode = null, attemptId = null) => {
+    void trackAuthFunnelEvent(eventName, {
+      funnel: 'business', method: publicationType, userId: user?.id || null, errorCode,
+      metadata: attemptId ? { attempt_id: attemptId } : {}
+    });
+  };
+  useEffect(() => {
+    void trackAuthFunnelEvent('business_form_view', {
+      funnel: 'business', method: publicationType, userId: user?.id || null,
+      dedupeKey: 'business_form_view_' + publicationType
+    });
+  }, [publicationType, user?.id]);
   const [mapCenter, setMapCenter] = useState(defaultCenter);
   const [mapLoaded, setMapLoaded] = useState(false);
 
@@ -279,6 +293,10 @@ export default function BusinessFormPage() {
   };
 
   const handleChange = (e) => {
+    if (!formStarted.current) {
+      formStarted.current = true;
+      trackBusinessStep('business_form_start');
+    }
     const { name, value } = e.target;
     setForm((prev) => ({
       ...prev,
@@ -381,16 +399,20 @@ export default function BusinessFormPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    if (!user?.id) {
+    if (submitting) return;
+    const attemptId = createFunnelAttemptId();
+    trackBusinessStep('business_submit', null, attemptId);
+    if (!user?.id || user.is_anonymous) {
+      trackBusinessStep('business_validation_error', 'missing_authentication', attemptId);
       toast.error("Debes iniciar sesión para registrar tu negocio");
-      navigate('/login');
+      navigate(buildAuthPath('/login', location.pathname + location.search + location.hash));
       return;
     }
 
     if (publicationType === 'business' && businessCount >= 1 && !isPremiumPromoActive()) {
       const { data: isPremium, error: premiumError } = await supabase.rpc('get_user_premium_status', { user_id: user.id });
       if (premiumError || !isPremium) {
+        trackBusinessStep('business_validation_error', premiumError ? getAuthErrorCode(premiumError) : 'business_limit', attemptId);
         setShowUpgradeModal(true);
         return;
       }
@@ -398,26 +420,32 @@ export default function BusinessFormPage() {
 
     // Validación de campos requeridos
     if (!form.business_name.trim()) {
+      trackBusinessStep('business_validation_error', 'missing_name', attemptId);
       toast.error("El nombre del negocio es obligatorio");
       return;
     }
     if (!form.category) {
+      trackBusinessStep('business_validation_error', 'missing_category', attemptId);
       toast.error("Selecciona una categoría");
       return;
     }
-    if (!form.latitude || !form.longitude) {
+    if (form.latitude == null || form.longitude == null || !Number.isFinite(Number(form.latitude)) || !Number.isFinite(Number(form.longitude))) {
+      trackBusinessStep('business_validation_error', 'missing_location', attemptId);
       toast.error("Por favor selecciona la ubicación en el mapa");
       return;
     }
     if (!form.address.trim()) {
+      trackBusinessStep('business_validation_error', 'missing_address', attemptId);
       toast.error("Escribe la direccion de tu negocio");
       return;
     }
     if (!form.subcategory) {
+      trackBusinessStep('business_validation_error', 'missing_subcategory', attemptId);
       toast.error("Selecciona una subcategoria");
       return;
     }
     if (publicationType === 'space_rental' && (!form.space_type || !form.monthly_rent || Number(form.monthly_rent) < 0)) {
+      trackBusinessStep('business_validation_error', 'missing_space_details', attemptId);
       toast.error('Indica el tipo de espacio y su renta mensual.');
       return;
     }
@@ -426,6 +454,7 @@ export default function BusinessFormPage() {
       setSubmitting(true);
       const createdBusiness = await createBusiness({ ...form, opening_hours: buildOpeningHoursPayload(), listing_type: publicationType }, user, { imageFiles });
       if (createdBusiness?.id) {
+        trackBusinessStep('business_created', null, attemptId);
         trackBusinessCreated(createdBusiness.id, createdBusiness.name || form.business_name, {
           category: createdBusiness.category || form.category,
           subcategory: createdBusiness.subcategory || form.subcategory,
@@ -433,6 +462,7 @@ export default function BusinessFormPage() {
         });
       }
       if (createdBusiness?.image_upload_warning) {
+        trackBusinessStep('business_image_error', 'image_upload_failed', attemptId);
         toast.success('El espacio fue registrado. Podras agregar las fotos desde tu panel.');
       } else {
         toast.success(publicationType === 'space_rental' ? '¡Espacio enviado a revision!' : '¡Negocio registrado exitosamente!');
@@ -447,8 +477,9 @@ export default function BusinessFormPage() {
         navigate("/dashboard");
       }
     } catch (error) {
-      console.error("Error:", error);
-      toast.error("Error al registrar el negocio: " + error.message);
+      trackBusinessStep('business_create_error', getAuthErrorCode(error), attemptId);
+      console.error("Error al registrar negocio:", getAuthErrorCode(error));
+      toast.error("No se pudo guardar el negocio. Revisa tus datos e inténtalo nuevamente.");
     } finally {
       setSubmitting(false);
     }

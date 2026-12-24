@@ -4,24 +4,29 @@
 // AuthProvider owns session restoration and Supabase events on every platform.
 // This page must not run a competing timeout that sends an authenticated user
 // back to login while the provider is still processing the OAuth callback.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { getAuthErrorCode, trackAuthFunnelEvent, trackUserLogin } from '../services/analyticsService';
-import { getPlatform } from '../utils/platformDetection';
 import { useAuth } from '../contexts/AuthContext';
 import { activatePremiumPromotion } from '../services/premiumService';
 import { isPremiumPromoActive } from '../config/promotions';
 import { clearPremiumIntent, hasPremiumIntent } from '../config/premiumFlow';
-import { consumeAuthNext } from '../utils/authNavigation';
+import { consumeAuthNext, buildAuthPath, resolveAuthNext } from '../utils/authNavigation';
+import { finishVerifiedSignup } from '../services/authCompletion';
+import { Capacitor } from '@capacitor/core';
 
 const AuthCallback = () => {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const [status, setStatus] = useState('processing');
+    const completed = useRef(false);
+    const isNative = Capacitor.isNativePlatform();
+    const nextDestination = resolveAuthNext(searchParams, '/dashboard', { persist: isNative });
     const { user, loading, authError, retrySession } = useAuth();
 
     useEffect(() => {
+        if (completed.current) return;
         const error = searchParams.get('error');
         if (error) {
             setStatus('error');
@@ -36,13 +41,22 @@ const AuthCallback = () => {
         }
         if (authError) {
             setStatus('timeout');
+            void trackAuthFunnelEvent('oauth_callback_error', {
+                funnel: 'login', method: 'oauth', errorCode: 'missing_session',
+                dedupeKey: 'oauth_callback_session_unavailable'
+            });
             return;
         }
-        if (!user?.id) {
+        if (!user?.id || user.is_anonymous) {
             setStatus('error');
+            void trackAuthFunnelEvent('oauth_callback_error', {
+                funnel: 'login', method: 'oauth', errorCode: 'missing_session',
+                dedupeKey: 'oauth_callback_missing_session'
+            });
             return;
         }
 
+        completed.current = true;
         setStatus('success');
         const provider = user.app_metadata?.provider || 'oauth';
         try {
@@ -52,38 +66,16 @@ const AuthCallback = () => {
             Promise.resolve(trackUserLogin(user.id, provider)).catch(() => {});
         } catch { /* Analytics cannot prevent navigation after a confirmed login. */ }
 
-        const persistProfile = async () => {
-            try {
-                const registrationDomain = window.location.hostname;
-                const preferredLanguage = registrationDomain.includes('.mx') ? 'es' : 'en';
-                await supabase.from('user_profiles').upsert({
-                    id: user.id,
-                    email: user.email,
-                    full_name: user.user_metadata?.full_name || user.email?.split('@')[0],
-                    preferred_language: preferredLanguage,
-                    registration_domain: registrationDomain,
-                    last_login_at: new Date().toISOString(),
-                    last_login_platform: getPlatform(),
-                    last_seen_at: new Date().toISOString(),
-                    last_seen_platform: getPlatform(),
-                    updated_at: new Date().toISOString()
-                }, { onConflict: 'id', ignoreDuplicates: false });
-            } catch (e) {
-                console.warn('[AuthCallback] No se pudo persistir user_profiles:', e);
-            }
-        };
-
-        void persistProfile();
+        void finishVerifiedSignup(user);
         if (isPremiumPromoActive() && hasPremiumIntent()) {
             void supabase.auth.getSession().then(({ data }) => {
                 if (data?.session?.user?.id !== user.id) return;
                 return activatePremiumPromotion(data.session.access_token).then(() => clearPremiumIntent());
             }).catch(() => console.warn('[AuthCallback] Premium se podrá activar desde el panel'));
         }
-        const targetDestination = consumeAuthNext(searchParams, '/dashboard');
-        const redirectTimeoutId = setTimeout(() => navigate(targetDestination, { replace: true }), 500);
-        return () => clearTimeout(redirectTimeoutId);
-    }, [user, loading, authError, navigate, searchParams]);
+        const targetDestination = consumeAuthNext(searchParams, '/dashboard', { persist: isNative });
+        navigate(targetDestination, { replace: true });
+    }, [user, loading, authError, navigate, searchParams, isNative]);
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-blue-50 to-blue-100 flex items-center justify-center">
@@ -129,7 +121,7 @@ const AuthCallback = () => {
                         <p className="mt-2 text-gray-500">
                             No se pudo completar el acceso. Puedes volver a intentarlo.
                         </p>
-                        <button type="button" onClick={() => navigate('/login', { replace: true })} className="mt-5 min-h-[44px] rounded-xl bg-blue-600 px-6 py-3 text-white">Volver al acceso</button>
+                        <button type="button" onClick={() => navigate(buildAuthPath('/login', nextDestination), { replace: true })} className="mt-5 min-h-[44px] rounded-xl bg-blue-600 px-6 py-3 text-white">Volver al acceso</button>
                         <div className="mt-4 flex flex-wrap justify-center gap-3 text-sm">
                             <button type="button" onClick={() => navigate('/deliapp/negocios', { replace: true })} className="text-blue-700 underline">Ir a DeliApp Restaurantes</button>
                             <button type="button" onClick={() => navigate('/deliapp/repartidor', { replace: true })} className="text-blue-700 underline">Ir a DeliApp Repartidor</button>

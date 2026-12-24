@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { buildAuthPath, resolveAuthNext, rememberAuthNext } from '../utils/authNavigation';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../lib/supabase';
 import { toast } from 'react-hot-toast';
@@ -10,6 +11,8 @@ import { getPasswordRecoveryRedirect } from '../utils/authRedirects';
 
 const ForgotPasswordPage = () => {
     useTranslation();
+    const [searchParams] = useSearchParams();
+    const nextDestination = resolveAuthNext(searchParams, '/dashboard', { persist: true });
     const [email, setEmail] = useState('');
     const [loading, setLoading] = useState(false);
     const [emailSent, setEmailSent] = useState(false);
@@ -42,6 +45,7 @@ const ForgotPasswordPage = () => {
         setLoading(true);
 
         try {
+            rememberAuthNext(nextDestination, { persist: true });
             const normalizedEmail = email.trim().toLowerCase();
             const isNative = Capacitor.isNativePlatform();
             const redirectUrl = getPasswordRecoveryRedirect({
@@ -56,7 +60,7 @@ const ForgotPasswordPage = () => {
             if (error) throw error;
 
             setEmailSent(true);
-            toast.success('¡Correo enviado! Revisa tu bandeja de entrada.');
+            toast.success('Si el correo es elegible, recibirás un enlace. Revisa tu bandeja de entrada.');
 
             // ✅ FIX Bug #5: Activar cooldown de 60 segundos tras enviar exitosamente
             setCooldown(60);
@@ -84,7 +88,7 @@ const ForgotPasswordPage = () => {
             } else if (msg.includes('User not found') || msg.includes('not found')) {
                 // Por seguridad mostramos éxito aunque el correo no exista
                 setEmailSent(true);
-                toast.success('¡Correo enviado! Revisa tu bandeja de entrada.');
+                toast.success('Si el correo es elegible, recibirás un enlace. Revisa tu bandeja de entrada.');
             } else {
                 toast.error('Error al enviar el correo. Inténtalo de nuevo en unos minutos.');
             }
@@ -98,7 +102,7 @@ const ForgotPasswordPage = () => {
             <div className="max-w-md w-full">
                 {/* Logo */}
                 <div className="text-center mb-8">
-                    <Link to="/welcome" className="inline-block mb-4">
+                    <Link to={buildAuthPath('/welcome', nextDestination)} className="inline-block mb-4">
                         <img
                             src="/images/geobooker-logo.png"
                             alt="Geobooker"
@@ -110,7 +114,7 @@ const ForgotPasswordPage = () => {
                     </h1>
                     <p className="text-gray-600">
                         {emailSent
-                            ? 'Te hemos enviado un enlace de recuperación'
+                            ? 'Si el correo es elegible, recibirás un enlace de recuperación'
                             : 'Ingresa tu correo para recibir un enlace de recuperación'
                         }
                     </p>
@@ -149,7 +153,7 @@ const ForgotPasswordPage = () => {
                                 </button>
 
                                 <Link
-                                    to="/login"
+                                    to={buildAuthPath('/login', nextDestination)}
                                     className="block w-full bg-blue-600 text-white py-3 px-4 rounded-lg hover:bg-blue-700 transition duration-300 font-semibold text-center"
                                 >
                                     Volver al inicio de sesión
@@ -203,7 +207,7 @@ const ForgotPasswordPage = () => {
 
                             <div className="text-center">
                                 <Link
-                                    to="/login"
+                                    to={buildAuthPath('/login', nextDestination)}
                                     className="inline-flex items-center text-sm text-blue-600 hover:underline"
                                 >
                                     <ArrowLeft className="w-4 h-4 mr-1" />
@@ -219,7 +223,7 @@ const ForgotPasswordPage = () => {
                     <div className="mt-6 text-center bg-blue-50 rounded-lg p-4">
                         <p className="text-sm text-gray-600">
                             ¿No tienes cuenta?{' '}
-                            <Link to="/signup" className="text-blue-600 font-semibold hover:underline">
+                            <Link to={buildAuthPath('/signup', nextDestination)} className="text-blue-600 font-semibold hover:underline">
                                 Regístrate gratis
                             </Link>
                         </p>

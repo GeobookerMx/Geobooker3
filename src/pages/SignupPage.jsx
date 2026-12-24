@@ -3,23 +3,23 @@ import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../lib/supabase';
 import { toast } from 'react-hot-toast';
-import { sendWelcomeEmail, sendReferralBonusEmail } from '../services/notificationService';
-import { getAuthErrorCode, trackAuthFunnelEvent, trackUserSignup } from '../services/analyticsService';
+import { createFunnelAttemptId, getAuthErrorCode, trackAuthFunnelEvent } from '../services/analyticsService';
 import { isPremiumPromoActive, getPromoMessage, getPremiumPromoDeadlineLabel } from '../config/promotions';
 import { Capacitor } from '@capacitor/core';
 import { withAuthTimeout } from '../utils/authFlow';
 import { activatePremiumPromotion } from '../services/premiumService';
 import { rememberPremiumIntent } from '../config/premiumFlow';
-import { metaTrackCompleteRegistration } from '../lib/metaPixel';
+import { rememberSignupIntent, clearSignupIntent } from '../utils/signupIntent';
+import { finishVerifiedSignup } from '../services/authCompletion';
 import { beginOAuthSignIn, getOAuthCallbackUrl } from '../services/oauthService';
-import { buildAuthPath, readAuthNext, rememberAuthNext } from '../utils/authNavigation';
+import { buildAuthPath, resolveAuthNext, rememberAuthNext, consumeAuthNext } from '../utils/authNavigation';
 
 const SignupPage = () => {
     const { t } = useTranslation();
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
-    const nextDestination = readAuthNext(searchParams, '/dashboard');
     const isNative = Capacitor.isNativePlatform();
+    const nextDestination = resolveAuthNext(searchParams, '/dashboard', { persist: isNative });
     const isAndroid = Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
     const premiumPromoActive = isPremiumPromoActive();
     const [loading, setLoading] = useState(false);
@@ -68,30 +68,32 @@ const SignupPage = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (loading) return;
 
-        trackAuthFunnelEvent('signup_submit', { funnel: 'signup', method: 'email' });
+        const attempt = { attempt_id: createFunnelAttemptId() };
+        trackAuthFunnelEvent('signup_submit', { funnel: 'signup', method: 'email', metadata: attempt });
 
         // Validaciones
         if (!formData.fullName.trim()) {
-            trackAuthFunnelEvent('signup_error', { funnel: 'signup', method: 'email', errorCode: 'missing_name' });
+            trackAuthFunnelEvent('signup_error', { funnel: 'signup', method: 'email', errorCode: 'missing_name', metadata: attempt });
             toast.error(t('signup.errorFullName'));
             return;
         }
 
         if (formData.password.length < 8) {
-            trackAuthFunnelEvent('signup_error', { funnel: 'signup', method: 'email', errorCode: 'short_password' });
+            trackAuthFunnelEvent('signup_error', { funnel: 'signup', method: 'email', errorCode: 'short_password', metadata: attempt });
             toast.error(t('signup.errorPasswordLength'));
             return;
         }
 
         if (formData.password !== formData.confirmPassword) {
-            trackAuthFunnelEvent('signup_error', { funnel: 'signup', method: 'email', errorCode: 'password_mismatch' });
+            trackAuthFunnelEvent('signup_error', { funnel: 'signup', method: 'email', errorCode: 'password_mismatch', metadata: attempt });
             toast.error(t('signup.errorPasswordMatch'));
             return;
         }
 
         if (!formData.acceptTerms) {
-            trackAuthFunnelEvent('signup_error', { funnel: 'signup', method: 'email', errorCode: 'terms_not_accepted' });
+            trackAuthFunnelEvent('signup_error', { funnel: 'signup', method: 'email', errorCode: 'terms_not_accepted', metadata: attempt });
             toast.error(t('signup.errorTerms'));
             return;
         }
@@ -100,10 +102,12 @@ const SignupPage = () => {
 
         try {
             rememberPremiumIntent(premiumPromoActive && activateFreePremiumOnSignup);
-            rememberAuthDestination(destination);
+            rememberAuthNext(nextDestination, { persist: isNative });
+            rememberSignupIntent('email');
             const normalizedEmail = formData.email.trim().toLowerCase();
             // Obtener código de referido si existe
-            const referralCode = localStorage.getItem('referral_code');
+            let referralCode = null;
+            try { referralCode = localStorage.getItem('referral_code'); } catch { /* optional */ }
 
             const { data, error } = await withAuthTimeout(supabase.auth.signUp({
                 email: normalizedEmail,
@@ -120,110 +124,31 @@ const SignupPage = () => {
 
             if (error) throw error;
 
-            // ✅ TRACKEAR SIGNUP (NUEVO)
-            if (data?.user?.id) {
-                metaTrackCompleteRegistration({ method: 'email' });
-                trackAuthFunnelEvent('signup_success', {
-                    funnel: 'signup',
-                    method: 'email',
-                    userId: data.user.id
-                });
-                trackUserSignup(data.user.id, 'email', { referralCode });
-
-                if (!data.session) {
-                    trackAuthFunnelEvent('email_confirmation_pending', {
-                        funnel: 'signup',
-                        method: 'email',
-                        userId: data.user.id
-                    });
+            // signUp may return an unconfirmed or deliberately obfuscated
+            // user. Only a verified session represents authenticated success.
+            void trackAuthFunnelEvent('signup_request_accepted', { funnel: 'signup', method: 'email', metadata: attempt });
+            if (data?.session?.user?.id) {
+                void finishVerifiedSignup(data.session.user);
+                if (premiumPromoActive && activateFreePremiumOnSignup) {
+                    void activatePremiumPromotion(data.session.access_token)
+                        .catch(() => console.warn('Premium se podrá activar desde el panel.'));
                 }
-
-                // 🌍 Guardar datos de registro internacional solo cuando ya existe sesión activa (evita fallo RLS antes de confirmar correo)
-                if (data?.session) {
-                    const registrationDomain = window.location.hostname;
-                    const preferredLanguage = registrationDomain.includes('.mx') ? 'es' : 'en';
-
-                    const { error: profileError } = await supabase.from('user_profiles').upsert({
-                        id: data.user.id,
-                        email: normalizedEmail,
-                        full_name: formData.fullName,
-                        preferred_language: preferredLanguage,
-                        registration_domain: registrationDomain,
-                        updated_at: new Date().toISOString()
-                    }, { onConflict: 'id' });
-                    if (!profileError) {
-                        trackAuthFunnelEvent('profile_saved', { funnel: 'signup', method: 'email', userId: data.user.id });
-                    }
-                }
-            }
-
-            // Enviar correo de bienvenida
-            if (data?.user?.email) {
-                sendWelcomeEmail(data.user.email, formData.fullName);
-            }
-
-            if (data?.session && premiumPromoActive && activateFreePremiumOnSignup) {
-                void activatePremiumPromotion(data.session.access_token)
-                    .catch((premiumError) => {
-                        console.warn('No se pudo activar Premium después del registro:', premiumError);
-                    });
-            }
-
-            // Si hay código de referido, procesarlo
-            if (referralCode && data?.user?.id) {
-                try {
-                    const { data: refResult, error: referralError } = await supabase.rpc('process_referral_login', {
-                        p_referred_id: data.user.id,
-                        p_referral_code: referralCode
-                    });
-
-                    if (!referralError && refResult?.referrer_id) {
-                        console.log('✅ Referral processed successfully');
-
-                        // Notificar al referidor
-                        const { data: referrerProfile } = await supabase
-                            .from('user_profiles')
-                            .select('email, full_name, referral_count')
-                            .eq('id', refResult.referrer_id)
-                            .single();
-
-                        if (referrerProfile?.email) {
-                            await sendReferralBonusEmail(
-                                referrerProfile.email,
-                                referrerProfile.full_name || 'Amigo',
-                                formData.fullName,
-                                '0.5 puntos (Pronto +30 días Premium)',
-                                referrerProfile.referral_count,
-                                'Subiendo de nivel'
-                            );
-                        }
-
-                        // Limpiar el código después de procesarlo
-                        localStorage.removeItem('referral_code');
-                    }
-                } catch (refErr) {
-                    console.warn('Could not process referral:', refErr);
-                }
-            }
-
-            rememberAuthNext(nextDestination);
-            if (data?.session) {
                 toast.success(t('signup.success'));
-                setTimeout(() => {
-                    navigate(nextDestination, { replace: true });
-                }, 800);
+                navigate(consumeAuthNext(searchParams, '/dashboard', { persist: isNative }), { replace: true });
             } else {
+                void trackAuthFunnelEvent('email_confirmation_pending', { funnel: 'signup', method: 'email', metadata: attempt });
                 setPendingEmailConfirm(normalizedEmail);
                 setResendCooldown(60);
-                toast.success('Revisa tu correo para confirmar tu cuenta.');
+                toast.success('Si el correo es elegible, recibirás un enlace para confirmar la cuenta.');
             }
-
         } catch (error) {
-            console.error('Error al registrarse:', error);
+            clearSignupIntent();
+            console.error('Error al registrarse:', getAuthErrorCode(error));
             trackAuthFunnelEvent('signup_error', {
                 funnel: 'signup',
                 method: 'email',
-                errorCode: getAuthErrorCode(error)
+                errorCode: getAuthErrorCode(error),
+                metadata: attempt
             });
             const errMsg = `${error?.message || ''}`.toLowerCase();
             if (errMsg.includes('sending confirmation email') || error?.status === 500) {
@@ -231,7 +156,7 @@ const SignupPage = () => {
             } else if (errMsg.includes('already registered')) {
                 toast.error('Si ya tienes una cuenta con este correo, inicia sesión o recupera tu contraseña.');
             } else {
-                toast.error(error.message || t('signup.error'));
+                toast.error(t('signup.error'));
             }
         } finally {
             setLoading(false);
@@ -239,21 +164,23 @@ const SignupPage = () => {
     };
 
     const handleOAuthSignup = async (provider) => {
+        if (loading) return;
+        const attempt = { attempt_id: createFunnelAttemptId() };
         try {
             setLoading(true);
-            trackAuthFunnelEvent('oauth_start', { funnel: 'signup', method: provider });
+            trackAuthFunnelEvent('oauth_start', { funnel: 'signup', method: provider, metadata: attempt });
             rememberPremiumIntent(premiumPromoActive && activateFreePremiumOnSignup);
-            rememberAuthDestination(destination);
-
-            rememberMetaOAuthSignup(provider);
-            rememberAuthNext(nextDestination);
+            rememberSignupIntent(provider);
+            rememberAuthNext(nextDestination, { persist: isNative });
             await beginOAuthSignIn(provider, { next: nextDestination });
         } catch (error) {
-            console.error(`Error ${provider} Sign-up:`, error);
+            clearSignupIntent();
+            console.error(`Error ${provider} Sign-up:`, getAuthErrorCode(error));
             trackAuthFunnelEvent('signup_error', {
                 funnel: 'signup',
                 method: provider,
-                errorCode: getAuthErrorCode(error)
+                errorCode: getAuthErrorCode(error),
+                metadata: attempt
             });
             const translatedError = provider === 'google'
                 ? t('signup.googleError')
@@ -271,7 +198,7 @@ const SignupPage = () => {
             <div className="max-w-md w-full">
                 {/* Logo */}
                 <div className="text-center mb-8">
-                    <Link to="/welcome" className="inline-block mb-4">
+                    <Link to={buildAuthPath('/welcome', nextDestination)} className="inline-block mb-4">
                         <img
                             src="/images/geobooker-logo.png"
                             alt="Geobooker"

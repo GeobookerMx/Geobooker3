@@ -664,7 +664,6 @@ export async function createBusiness(form, user, options = {}) {
     attribution_text: getAttributionSummary(),
   };
 
-  console.log("Enviando negocio a Supabase:", payload);
 
   let insertResponse = await supabase
     .from("businesses")
@@ -687,12 +686,9 @@ export async function createBusiness(form, user, options = {}) {
   const { data, error } = insertResponse;
 
   if (error) {
-    console.error("Error desde Supabase:", {
-      code: error.code,
-      message: error.message,
-      details: error.details,
-    });
-    throw new Error("No se pudo guardar el negocio en Supabase: " + error.message);
+    const failure = new Error("No se pudo guardar el negocio en Supabase.");
+    failure.code = error.code;
+    throw failure;
   }
 
   let createdBusiness = data;

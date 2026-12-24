@@ -19,7 +19,7 @@ export function getOAuthCallbackUrl({ isNative = Capacitor.isNativePlatform(), o
 export async function beginOAuthSignIn(provider, { next } = {}) {
   const isNative = Capacitor.isNativePlatform();
   const safeNext = safeAuthDestination(next, '');
-  if (safeNext) rememberAuthNext(safeNext);
+  if (safeNext) rememberAuthNext(safeNext, { persist: isNative });
 
   const { data, error } = await withAuthTimeout(supabase.auth.signInWithOAuth({
     provider,

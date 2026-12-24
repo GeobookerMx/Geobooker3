@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
+import { buildAuthPath, resolveAuthNext, consumeAuthNext } from '../utils/authNavigation';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../lib/supabase';
 import { toast } from 'react-hot-toast';
@@ -15,6 +16,8 @@ import {
 const ResetPasswordPage = () => {
     useTranslation();
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
+    const nextDestination = resolveAuthNext(searchParams, '/dashboard', { persist: true });
     const [loading, setLoading] = useState(false);
     const [checkingLink, setCheckingLink] = useState(true);
     const [recoveryReady, setRecoveryReady] = useState(false);
@@ -103,6 +106,7 @@ const ResetPasswordPage = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (loading || !recoveryReady || !isPasswordRecoveryVerified()) return;
 
         // Validaciones
         if (!validations.minLength || !validations.hasNumber || !validations.hasLetter) {
@@ -135,7 +139,7 @@ const ResetPasswordPage = () => {
 
             // Redirigir al login después de 1.5 segundos
             setTimeout(() => {
-                navigate('/login');
+                navigate(buildAuthPath('/login', consumeAuthNext(searchParams, '/dashboard', { persist: true })), { replace: true });
             }, 1500);
 
         } catch (error) {
@@ -177,7 +181,7 @@ const ResetPasswordPage = () => {
                     <p className="mt-3 text-sm text-gray-600">
                         Solicita un enlace nuevo. Por seguridad, cada enlace solo funciona durante un tiempo limitado.
                     </p>
-                    <Link to="/forgot-password" className="mt-6 block rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white hover:bg-blue-700">
+                    <Link to={buildAuthPath('/forgot-password', nextDestination)} className="mt-6 block rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white hover:bg-blue-700">
                         Solicitar otro correo
                     </Link>
                 </div>
@@ -190,7 +194,7 @@ const ResetPasswordPage = () => {
             <div className="max-w-md w-full">
                 {/* Logo */}
                 <div className="text-center mb-8">
-                    <Link to="/welcome" className="inline-block mb-4">
+                    <Link to={buildAuthPath('/welcome', nextDestination)} className="inline-block mb-4">
                         <img
                             src="/images/geobooker-logo.png"
                             alt="Geobooker"

@@ -20,6 +20,7 @@ import DeliAeoAnswers from './DeliAeoAnswers';
 import CourierRegistration from './CourierRegistration';
 import MerchantRegistration from './MerchantRegistration';
 import { useOptionalAuth } from '../../contexts/AuthContext';
+import { createFunnelAttemptId, getAuthErrorCode, trackAuthFunnelEvent } from '../../services/analyticsService';
 import {
   fetchMyCourierProfile,
   fetchMyMerchantProfile,
@@ -297,6 +298,17 @@ export default function DeliApp() {
 
   async function handleRealMerchantSubmit({ form, menuItems, files }) {
     if (busy) return false;
+    const attemptId = createFunnelAttemptId();
+    const record = (eventName, errorCode = null) => void trackAuthFunnelEvent(eventName, {
+      funnel: 'business', method: 'merchant', userId: user?.id || null, errorCode,
+      metadata: { attempt_id: attemptId }
+    });
+    if (!user?.id || user.is_anonymous) {
+      record('deliapp_auth_required', 'missing_authentication');
+      setMsg('Inicia sesión con tu cuenta de Geobooker y vuelve a este registro.');
+      return false;
+    }
+    record('deliapp_application_submit');
     setBusy(true);
     setMsg('');
     try {
@@ -308,8 +320,10 @@ export default function DeliApp() {
       const refreshed = await fetchMyMerchantProfile(user.id);
       setRealState((prev) => ({ ...prev, merchant: refreshed.merchant, docs: refreshed.documents }));
       setMsg('Expediente y documentos enviados a revisión privada de Geobooker.');
+      record('deliapp_application_success');
       return true;
     } catch (e) {
+      record('deliapp_application_error', getAuthErrorCode(e));
       setMsg(e.message);
       return false;
     } finally {
@@ -319,6 +333,17 @@ export default function DeliApp() {
 
   async function handleRealCourierSubmit(payload) {
     if (busy) return false;
+    const attemptId = createFunnelAttemptId();
+    const record = (eventName, errorCode = null) => void trackAuthFunnelEvent(eventName, {
+      funnel: 'business', method: 'courier', userId: user?.id || null, errorCode,
+      metadata: { attempt_id: attemptId }
+    });
+    if (!user?.id || user.is_anonymous) {
+      record('deliapp_auth_required', 'missing_authentication');
+      setMsg('Inicia sesión con tu cuenta de Geobooker y vuelve a este registro.');
+      return false;
+    }
+    record('deliapp_application_submit');
     setBusy(true);
     setMsg('');
     try {
@@ -341,8 +366,10 @@ export default function DeliApp() {
       const refreshed = await fetchMyCourierProfile(user.id);
       setRealState((prev) => ({ ...prev, courier: refreshed.courier, docs: refreshed.documents }));
       setMsg('Expediente de repartidor guardado y enviado a revisión privada.');
+      record('deliapp_application_success');
       return true;
     } catch (e) {
+      record('deliapp_application_error', getAuthErrorCode(e));
       setMsg(e.message);
       return false;
     } finally {
@@ -404,8 +431,8 @@ export default function DeliApp() {
       {!user?.id && ['negocios', 'repartidor'].includes(role) && !isInvitePreview && !authLoading && (
         <div className="dl-subbox" style={{ marginBottom: 14 }}>
           <strong>¿Ya tienes cuenta de Geobooker?</strong> Inicia sesión o crea tu cuenta para guardar tu expediente real, controlar tu menú, pedidos y pagos SPEI.{' '}
-          <Link to={`/login?next=${encodeURIComponent(route(role))}`}><strong>Iniciar sesión &rarr;</strong></Link>{' '}
-          · <Link to={`/signup?next=${encodeURIComponent(route(role))}`}><strong>Crear cuenta &rarr;</strong></Link>
+          <Link to={`/login?next=${encodeURIComponent(pathname + search)}`}><strong>Iniciar sesión &rarr;</strong></Link>{' '}
+          · <Link to={`/signup?next=${encodeURIComponent(pathname + search)}`}><strong>Crear cuenta &rarr;</strong></Link>
         </div>
       )}
       {!data && !msg && <p>Cargando la vista…</p>}

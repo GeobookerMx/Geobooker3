@@ -1,6 +1,7 @@
 import React from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { buildAuthPath } from '../utils/authNavigation';
 
 // ✅ Antes este componente mantenía su propio onAuthStateChange y getSession(),
 // generando un tercer listener paralelo al de AuthContext y Header — esto causaba
@@ -8,6 +9,7 @@ import { useAuth } from '../contexts/AuthContext';
 // Ahora delegamos en AuthContext (fuente única de verdad).
 const ProtectedRoute = ({ children }) => {
     const { user, loading, authError, retrySession } = useAuth();
+    const location = useLocation();
 
     if (loading) {
         return (
@@ -32,8 +34,9 @@ const ProtectedRoute = ({ children }) => {
         );
     }
 
-    if (!user) {
-        return <Navigate to="/welcome" replace />;
+    if (!user || user.is_anonymous) {
+        const destination = location.pathname + location.search + location.hash;
+        return <Navigate to={buildAuthPath('/login', destination)} replace />;
     }
 
     return children;

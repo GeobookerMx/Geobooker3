@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
 import { toast } from 'react-hot-toast';
-import { getAuthErrorCode, trackAuthFunnelEvent, trackUserLogin } from '../services/analyticsService';
+import { createFunnelAttemptId, getAuthErrorCode, trackAuthFunnelEvent, trackUserLogin } from '../services/analyticsService';
 import { Capacitor } from '@capacitor/core';
 import { activatePremiumPromotion } from '../services/premiumService';
 import { getPremiumPromoDeadlineLabel, isPremiumPromoActive } from '../config/promotions';
@@ -11,13 +11,15 @@ import { clearPremiumIntent, getPremiumIntentPreference, rememberPremiumIntent }
 import { withAuthTimeout } from '../utils/authFlow';
 import { beginOAuthSignIn } from '../services/oauthService';
 import { getOAuthError } from '../utils/oauthErrors';
-import { buildAuthPath, readAuthNext, rememberAuthNext } from '../utils/authNavigation';
+import { buildAuthPath, resolveAuthNext, rememberAuthNext, consumeAuthNext } from '../utils/authNavigation';
+import { finishVerifiedSignup } from '../services/authCompletion';
 
 const LoginPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const nextDestination = readAuthNext(searchParams, '/dashboard');
+  const isNative = Capacitor.isNativePlatform();
+  const nextDestination = resolveAuthNext(searchParams, '/dashboard', { persist: isNative });
   const callbackError = getOAuthError(searchParams.toString(), window.location.hash);
   const { signIn } = useAuth();
   const isAndroid = Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
@@ -54,7 +56,9 @@ const LoginPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    trackAuthFunnelEvent('login_submit', { funnel: 'login', method: 'email' });
+    if (loading) return;
+    const attempt = { attempt_id: createFunnelAttemptId() };
+    trackAuthFunnelEvent('login_submit', { funnel: 'login', method: 'email', metadata: attempt });
     setLoading(true);
     try {
       const normalizedEmail = formData.email.trim().toLowerCase();
@@ -65,9 +69,10 @@ const LoginPage = () => {
         trackAuthFunnelEvent('login_success', {
           funnel: 'login',
           method: 'email',
-          userId: data.user.id
+          userId: data.user.id, metadata: attempt
         });
-        trackUserLogin(data.user.id, 'email');
+        void trackUserLogin(data.user.id, 'email');
+        void finishVerifiedSignup(data.session.user);
       }
       if (premiumPromoActive && activateFreePremiumOnLogin) {
         void activatePremiumPromotion(data.session?.access_token)
@@ -81,26 +86,22 @@ const LoginPage = () => {
           });
       }
       toast.success(t('login.welcomeBack'));
-      navigate(nextDestination, { replace: true });
+      navigate(consumeAuthNext(searchParams, '/dashboard', { persist: isNative }), { replace: true });
     } catch (error) {
       trackAuthFunnelEvent('login_error', {
         funnel: 'login',
         method: 'email',
-        errorCode: getAuthErrorCode(error)
+        errorCode: getAuthErrorCode(error), metadata: attempt
       });
-      const msg = error.message || '';
-      if (msg.includes('Invalid login credentials') || msg.includes('invalid_credentials')) {
-        if (['@icloud.com', '@apple.com', '@me.com'].some(d => formData.email.toLowerCase().includes(d))) {
-          toast.error('❌ Si usaste "Continuar con Apple", usa ese botón — no contraseña.', { duration: 7000 });
-        } else {
-          toast.error(t('login.invalidCredentials'));
-        }
-      } else if (msg.includes('Email not confirmed')) {
+      const code = getAuthErrorCode(error);
+      if (code === 'invalid_credentials') {
+        toast.error('No pudimos iniciar sesión. Revisa tus datos, recupera tu contraseña o usa el mismo método (Google/Apple) con el que creaste tu cuenta.', { duration: 8000 });
+      } else if (code === 'email_not_confirmed') {
         toast.error('Confirma tu correo. Revisa tu bandeja de entrada.', { duration: 8000 });
-      } else if (msg.includes('rate') || msg.includes('too many')) {
+      } else if (code === 'rate_limited') {
         toast.error('⏳ Demasiados intentos. Espera unos minutos.', { duration: 6000 });
       } else {
-        toast.error(error.message || t('login.error'));
+        toast.error(t('login.error'));
       }
     } finally {
       setLoading(false);
@@ -109,20 +110,22 @@ const LoginPage = () => {
 
   // ✅ FIX OAuth iOS: browser in-app + URL scheme → la app nunca se cierra
   const handleOAuth = async (provider) => {
+    if (loading) return;
+    const attempt = { attempt_id: createFunnelAttemptId() };
     try {
       setLoading(true);
-      trackAuthFunnelEvent('oauth_start', { funnel: 'login', method: provider });
+      trackAuthFunnelEvent('oauth_start', { funnel: 'login', method: provider, metadata: attempt });
       rememberPremiumIntent(premiumPromoActive && activateFreePremiumOnLogin);
-      rememberAuthNext(nextDestination);
+      rememberAuthNext(nextDestination, { persist: isNative });
 
       await beginOAuthSignIn(provider, { next: nextDestination });
     } catch (error) {
       trackAuthFunnelEvent('login_error', {
         funnel: 'login',
         method: provider,
-        errorCode: getAuthErrorCode(error)
+        errorCode: getAuthErrorCode(error), metadata: attempt
       });
-      console.error(`OAuth ${provider} error:`, error);
+      console.error(`OAuth ${provider} error:`, getAuthErrorCode(error));
       toast.error(`Error al iniciar sesión con ${provider}`);
     } finally {
       setLoading(false);
@@ -134,7 +137,7 @@ const LoginPage = () => {
       <div className="max-w-md w-full">
         {/* Logo */}
         <div className="text-center mb-8">
-          <Link to="/welcome" className="inline-block mb-4">
+          <Link to={buildAuthPath('/welcome', nextDestination)} className="inline-block mb-4">
             <img src="/images/geobooker-logo.png" alt="Geobooker" className="h-16 w-auto mx-auto" />
           </Link>
           <h1 className="text-3xl font-bold text-gray-900 mb-2">{t('login.title')}</h1>
@@ -189,7 +192,7 @@ const LoginPage = () => {
                   className="mr-2 w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500" />
                 <span className="text-sm text-gray-600">{t('login.rememberMe')}</span>
               </label>
-              <Link to="/forgot-password" className="text-sm text-blue-600 hover:underline">
+              <Link to={buildAuthPath('/forgot-password', nextDestination)} className="text-sm text-blue-600 hover:underline">
                 {t('login.forgotPassword')}
               </Link>
             </div>
@@ -259,7 +262,7 @@ const LoginPage = () => {
         </div>
 
         <div className="mt-6 text-center">
-          <Link to="/welcome" className="text-blue-600 hover:underline text-sm">
+          <Link to={buildAuthPath('/welcome', nextDestination)} className="text-blue-600 hover:underline text-sm">
             ← {t('common.back')}
           </Link>
         </div>

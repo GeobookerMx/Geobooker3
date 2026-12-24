@@ -14,6 +14,7 @@ import {
   initAppRuntimeTracking,
   trackAppRuntimeEvent,
   trackAuthFunnelEvent,
+  getAuthErrorCode,
   trackSessionStart,
   trackUserLogin
 } from "./services/analyticsService";
@@ -36,7 +37,9 @@ import { captureAttribution } from "./services/attributionService";
 import { initWebVitals } from "./services/vitalsService";
 import { withAuthTimeout } from "./utils/authFlow";
 import { setAuthRefreshActivity } from "./utils/authSessionObserver";
-import { consumeAuthDestination, requiresDiscoveryAccount } from "./utils/discoveryAccess";
+import { requiresDiscoveryAccount } from "./utils/discoveryAccess";
+import { consumeAuthNext } from "./utils/authNavigation";
+import { finishVerifiedSignup } from "./services/authCompletion";
 import { activatePremiumPromotion } from "./services/premiumService";
 import { isPremiumPromoActive } from "./config/promotions";
 import { clearPremiumIntent, hasPremiumIntent } from "./config/premiumFlow";
@@ -95,6 +98,7 @@ async function trackNativeAuthCompletion(session, source = 'native_deep_link') {
         native_callback: true
       }
     });
+    void finishVerifiedSignup(session.user);
     await trackUserLogin(userId, provider);
   } catch (error) {
     console.warn('[Auth Global] No se pudo registrar analitica del login nativo:', error);
@@ -115,8 +119,10 @@ async function handleNativeAuthLink(url) {
   if (!url || typeof window === 'undefined') return false;
 
   let isRecovery = false;
+  let authSearchParams = null;
   try {
     const urlObj = new URL(url);
+    authSearchParams = urlObj.searchParams;
     const isKnownHost = ['geobooker.com.mx', 'www.geobooker.com.mx', 'www.geobooker.com', 'geobooker.com'].includes(urlObj.hostname);
     const isCustomScheme = urlObj.protocol === 'geobooker:';
     const customPath = isCustomScheme ? `/${urlObj.hostname}${urlObj.pathname}` : urlObj.pathname;
@@ -152,7 +158,7 @@ async function handleNativeAuthLink(url) {
         void trackNativeAuthCompletion(data?.session, 'native_deep_link_code');
         activateNativePremiumIfRequested(data?.session);
       }
-      window.location.hash = isRecovery ? '/reset-password' : consumeAuthDestination();
+      window.location.hash = isRecovery ? '/reset-password' : consumeAuthNext(authSearchParams, '/dashboard', { persist: true });
       return true;
     }
 
@@ -172,7 +178,7 @@ async function handleNativeAuthLink(url) {
         void trackNativeAuthCompletion(data?.session, 'native_deep_link_tokens');
         activateNativePremiumIfRequested(data?.session);
       }
-      window.location.hash = isRecovery ? '/reset-password' : consumeAuthDestination();
+      window.location.hash = isRecovery ? '/reset-password' : consumeAuthNext(authSearchParams, '/dashboard', { persist: true });
       return true;
     }
 
@@ -181,13 +187,13 @@ async function handleNativeAuthLink(url) {
       trackAuthFunnelEvent('oauth_callback_error', {
         funnel: 'login',
         method: 'oauth',
-        errorCode: String(description || 'oauth_error').slice(0, 80),
+        errorCode: getAuthErrorCode(description || 'oauth_error'),
         metadata: {
           source: 'native_deep_link_error',
           native_callback: true
         }
       });
-      window.location.hash = `/login?error=${encodeURIComponent(description)}`;
+      window.location.hash = `/login?error=${encodeURIComponent(getAuthErrorCode(description))}`;
       return true;
     }
 
@@ -202,7 +208,7 @@ async function handleNativeAuthLink(url) {
       const { data: { session } } = await withAuthTimeout(supabase.auth.getSession(), 5_000);
       if (session) {
         if (!isRecovery) activateNativePremiumIfRequested(session);
-        window.location.hash = isRecovery ? '/reset-password' : consumeAuthDestination();
+        window.location.hash = isRecovery ? '/reset-password' : consumeAuthNext(authSearchParams, '/dashboard', { persist: true });
         return true;
       }
     } catch {
@@ -211,7 +217,7 @@ async function handleNativeAuthLink(url) {
     trackAuthFunnelEvent('oauth_callback_error', {
       funnel: 'login',
       method: 'oauth',
-      errorCode: String(error?.message || 'auth_failed').slice(0, 80),
+      errorCode: getAuthErrorCode(error),
       metadata: {
         source: 'native_deep_link_exception',
         native_callback: true

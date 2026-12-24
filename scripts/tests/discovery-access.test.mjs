@@ -32,8 +32,10 @@ test('OAuth remembers only a safe short-lived destination and consumes it once',
   rememberAuthDestination('//evil.invalid');
   assert.equal(consumeAuthDestination(),'/dashboard');
   rememberAuthDestination('/geoscore');
-  values.set('geobooker_auth_destination',JSON.stringify({path:'/geoscore',expires:1}));
+  values.set('geobooker.auth.next.v1',JSON.stringify({to:'/geoscore',ts:1}));
   assert.equal(getAuthDestination(),'/dashboard');
+  values.set('geobooker_auth_destination',JSON.stringify({path:'/deliapp/negocios',expires:Date.now()+60_000}));
+  assert.equal(consumeAuthDestination(),'/deliapp/negocios','Migrate an already-started old-build callback');
   delete globalThis.sessionStorage;
   assert.equal(getAuthDestination(),'/dashboard');
 });

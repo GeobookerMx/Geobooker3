@@ -78,6 +78,13 @@ export default function DashboardHome() {
   const [topSearches, setTopSearches] = useState([]);
   const [appFunnel, setAppFunnel] = useState([]);
   const [authFunnel, setAuthFunnel] = useState(null);
+  const [authErrors, setAuthErrors] = useState([]);
+  const [authAccounts, setAuthAccounts] = useState(null);
+  const [businessFunnel, setBusinessFunnel] = useState(null);
+  const [diagnosticsDays, setDiagnosticsDays] = useState(30);
+  const [diagnosticsStatus, setDiagnosticsStatus] = useState('loading');
+  const [diagnosticsCheckedAt, setDiagnosticsCheckedAt] = useState(null);
+  const [appFunnelAvailable, setAppFunnelAvailable] = useState(false);
   const [efficiencySnapshot, setEfficiencySnapshot] = useState(null);
   const [securityOps, setSecurityOps] = useState({
     criticalEvents30d: 0,
@@ -277,36 +284,32 @@ export default function DashboardHome() {
         console.warn('Error loading international stats:', intlError);
       }
 
-      // Embudo de app: descargas, sesiones, registros y logins
+      // A server-authorized aggregate includes pre-auth anonymous events.
+      // Never fall back to client RLS-filtered totals or display errors as zero.
+      setDiagnosticsStatus('loading');
       try {
-        const { data: funnelData, error: funnelError } = await supabase
-          .from('admin_app_user_funnel_v1')
-          .select('*')
-          .order('download_clicks_30d', { ascending: false });
-
-        if (funnelError) {
-          console.warn('App funnel view not available yet:', funnelError);
-          setAppFunnel([]);
-        } else {
-          setAppFunnel(funnelData || []);
-        }
-      } catch (funnelErr) {
-        console.warn('Error loading app user funnel:', funnelErr);
+        const { data, error } = await supabase.rpc('admin_auth_diagnostics_v1', { p_days: diagnosticsDays });
+        if (error || !data?.auth_funnel) throw error || new Error('Missing diagnostics');
+        setAppFunnel(Array.isArray(data.app_funnel) ? data.app_funnel : []);
+        setAppFunnelAvailable(Array.isArray(data.app_funnel));
+        setAuthFunnel(data.auth_funnel);
+        setAuthErrors(Array.isArray(data.auth_errors) ? data.auth_errors : []);
+        setAuthAccounts(data.accounts ?? null);
+        setBusinessFunnel(data.business_funnel ?? null);
+        setEfficiencySnapshot(data.efficiency ?? null);
+        setDiagnosticsCheckedAt(data.calculated_at || null);
+        setDiagnosticsStatus('ready');
+      } catch (error) {
+        console.warn('No se pudieron leer los agregados administrativos:', error?.code || 'diagnostics_error');
+        setAuthFunnel(null);
         setAppFunnel([]);
-      }
-
-      // Embudo de autenticacion y control de eficiencia (dos filas agregadas,
-      // nunca se descargan eventos crudos al navegador del administrador).
-      try {
-        const [authResult, efficiencyResult] = await Promise.all([
-          supabase.from('admin_auth_funnel_30d_v1').select('*').maybeSingle(),
-          supabase.from('admin_efficiency_snapshot_v1').select('*').maybeSingle()
-        ]);
-
-        if (!authResult.error) setAuthFunnel(authResult.data || null);
-        if (!efficiencyResult.error) setEfficiencySnapshot(efficiencyResult.data || null);
-      } catch (efficiencyError) {
-        console.warn('Efficiency views not available yet:', efficiencyError);
+        setAppFunnelAvailable(false);
+        setAuthErrors([]);
+        setAuthAccounts(null);
+        setBusinessFunnel(null);
+        setEfficiencySnapshot(null);
+        setDiagnosticsCheckedAt(null);
+        setDiagnosticsStatus('error');
       }
 
       // Cargar m?tricas de intenci?n de negocio
@@ -414,7 +417,7 @@ export default function DashboardHome() {
       console.error('Error loading dashboard data:', error);
       setStats(prev => ({ ...prev, loading: false }));
     }
-  }, [fetchAuditLogs]);
+  }, [fetchAuditLogs, diagnosticsDays]);
 
   useEffect(() => {
     loadDashboardData();
@@ -463,12 +466,8 @@ export default function DashboardHome() {
     ? ((appFunnelTotals.profileSignups / appFunnelTotals.downloadClicks) * 100).toFixed(1)
     : '0.0';
 
-  const authSignupRate = Number(authFunnel?.signup_submits || 0) > 0
-    ? ((Number(authFunnel?.signup_successes || 0) / Number(authFunnel.signup_submits)) * 100).toFixed(1)
-    : '0.0';
-  const authLoginRate = Number(authFunnel?.login_submits || 0) > 0
-    ? ((Number(authFunnel?.login_successes || 0) / Number(authFunnel.login_submits)) * 100).toFixed(1)
-    : '0.0';
+  const displayCount = value => value === null || value === undefined ? '—' : Number(value).toLocaleString('es-MX');
+  const appCount = value => diagnosticsStatus === 'ready' && appFunnelAvailable ? displayCount(value) : '—';
 
   const appleRotationDaysRemaining = getDaysUntil(APPLE_CREDENTIAL_ROTATION_TARGET);
   const appleRotationLabel = appleRotationDaysRemaining > 0 ? `${appleRotationDaysRemaining} dias restantes` : 'revision vencida';
@@ -684,30 +683,30 @@ export default function DashboardHome() {
         <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-5">
           <div className="rounded-2xl bg-slate-50 p-4">
             <p className="text-xs font-semibold uppercase text-slate-500">Clicks descarga</p>
-            <p className="mt-1 text-2xl font-black text-slate-950">{appFunnelTotals.downloadClicks.toLocaleString()}</p>
+            <p className="mt-1 text-2xl font-black text-slate-950">{appCount(appFunnelTotals.downloadClicks)}</p>
           </div>
           <div className="rounded-2xl bg-slate-50 p-4">
             <p className="text-xs font-semibold uppercase text-slate-500">Store clicks</p>
-            <p className="mt-1 text-2xl font-black text-slate-950">{appFunnelTotals.storeClicks.toLocaleString()}</p>
+            <p className="mt-1 text-2xl font-black text-slate-950">{appCount(appFunnelTotals.storeClicks)}</p>
           </div>
           <div className="rounded-2xl bg-slate-50 p-4">
             <p className="text-xs font-semibold uppercase text-slate-500">Sesiones</p>
-            <p className="mt-1 text-2xl font-black text-slate-950">{appFunnelTotals.sessions.toLocaleString()}</p>
+            <p className="mt-1 text-2xl font-black text-slate-950">{appCount(appFunnelTotals.sessions)}</p>
           </div>
           <div className="rounded-2xl bg-slate-50 p-4">
             <p className="text-xs font-semibold uppercase text-slate-500">Registros</p>
-            <p className="mt-1 text-2xl font-black text-slate-950">{appFunnelTotals.profileSignups.toLocaleString()}</p>
+            <p className="mt-1 text-2xl font-black text-slate-950">{appCount(appFunnelTotals.profileSignups)}</p>
           </div>
           <div className="rounded-2xl bg-blue-50 p-4">
             <p className="text-xs font-semibold uppercase text-blue-600">Conversion</p>
-            <p className="mt-1 text-2xl font-black text-blue-900">{appSignupRate}%</p>
+            <p className="mt-1 text-2xl font-black text-blue-900">{diagnosticsStatus === 'ready' && appFunnelAvailable && appFunnelTotals.downloadClicks > 0 ? appSignupRate + '%' : '—'}</p>
           </div>
         </div>
 
         <div className="mt-5 overflow-x-auto">
           {appFunnel.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-5 text-sm text-slate-600">
-              Sin datos del embudo aun. Verifica que este aplicado el SQL de <code>admin_app_user_funnel_v1</code> y que los botones de descarga/login esten recibiendo trafico.
+              {diagnosticsStatus === 'loading' ? 'Consultando datos…' : diagnosticsStatus === 'error' || !appFunnelAvailable ? 'Datos no disponibles. Verifica la migración de diagnósticos y el acceso administrativo.' : 'No hay eventos registrados en el periodo.'}
             </div>
           ) : (
             <table className="min-w-full text-sm">
@@ -729,7 +728,7 @@ export default function DashboardHome() {
                     <td className="py-3 pr-4">{Number(row.app_or_web_sessions_30d || 0).toLocaleString()}</td>
                     <td className="py-3 pr-4">{Number(row.profile_signups_30d || 0).toLocaleString()}</td>
                     <td className="py-3 pr-4">{Number(row.tracked_logins_30d || 0).toLocaleString()}</td>
-                    <td className="py-3 pr-4 font-bold text-blue-700">{Number(row.signup_rate_from_download_clicks || 0).toFixed(1)}%</td>
+                    <td className="py-3 pr-4 font-bold text-blue-700">{row.signup_rate_from_download_clicks == null ? '—' : Number(row.signup_rate_from_download_clicks).toFixed(1) + '%'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -740,31 +739,65 @@ export default function DashboardHome() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-md">
-          <h3 className="flex items-center gap-2 text-lg font-bold text-gray-900"><Users className="h-5 w-5 text-violet-600" />Embudo de cuenta (30 dias)</h3>
-          <p className="mt-1 text-sm text-gray-600">Vista, envio y resultado sin almacenar correo ni contrasena.</p>
-          <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
-            {[
-              ['Registro visto', authFunnel?.signup_views || 0],
-              ['Registro enviado', authFunnel?.signup_submits || 0],
-              ['Exito registro', `${authSignupRate}%`],
-              ['Exito login', `${authLoginRate}%`]
-            ].map(([label, value]) => (
-              <div key={label} className="rounded-xl bg-violet-50 p-3 text-violet-950">
-                <p className="text-xs font-bold uppercase opacity-70">{label}</p>
-                <p className="mt-1 text-2xl font-black">{typeof value === 'number' ? value.toLocaleString() : value}</p>
-              </div>
-            ))}
-          </div>
+          <h3 className="flex items-center gap-2 text-lg font-bold text-gray-900"><Users className="h-5 w-5 text-violet-600" />Diagnóstico de acceso</h3>
+          <label className="mt-2 block text-sm text-gray-600">Periodo
+            <select className="ml-2 rounded border px-2 py-1" value={diagnosticsDays} onChange={e => setDiagnosticsDays(Number(e.target.value))}>
+              <option value={7}>7 días</option><option value={30}>30 días</option><option value={90}>90 días</option>
+            </select>
+          </label>
+          {diagnosticsStatus === 'loading' && <p role="status" className="mt-3 text-sm">Cargando agregados seguros…</p>}
+          {diagnosticsStatus === 'error' && <p role="alert" className="mt-3 rounded bg-amber-50 p-3 text-sm text-amber-900">Diagnóstico no disponible. Verifica la migración y tus permisos; no se muestran ceros estimados.</p>}
+          {diagnosticsStatus === 'ready' && <>
+            <p className="mt-1 text-xs text-gray-600">Eventos del cliente (no personas). Cuentas e inicios de sesión: auditoría del servidor. Actualizado {diagnosticsCheckedAt ? new Date(diagnosticsCheckedAt).toLocaleString('es-MX') : '—'}.</p>
+            <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3">
+              {[
+                ['Vistas registro', authFunnel?.signup_views],
+                ['Envíos registro', authFunnel?.signup_submits],
+                ['Errores registro', authFunnel?.signup_errors],
+                ['Confirmación pendiente (eventos)', authFunnel?.email_confirmation_pending],
+                ['Cuentas nuevas (Auth)', authAccounts?.new_accounts],
+                ['Cuentas nuevas confirmadas', authAccounts?.new_confirmed],
+                ['Cuentas nuevas sin confirmar', authAccounts?.new_unconfirmed],
+                ['Envíos login', authFunnel?.login_submits],
+                ['Errores login', authFunnel?.login_errors],
+                ['Logins auditados', authAccounts?.auth_login_events],
+                ['Inicio OAuth', authFunnel?.oauth_starts],
+                ['Errores callback OAuth', authFunnel?.oauth_errors],
+                ['Errores guardado perfil', authFunnel?.profile_write_errors],
+                ['Envíos negocio', businessFunnel?.submits],
+                ['Errores validación negocio', businessFunnel?.validation_errors],
+                ['Errores guardado negocio', businessFunnel?.save_errors],
+                ['Negocios creados (BD)', businessFunnel?.businesses_created],
+                ['Expedientes DeliApp enviados', businessFunnel?.deliapp_submits],
+                ['Expedientes DeliApp con error', businessFunnel?.deliapp_errors]
+              ].map(([label, value]) => (
+                <div key={label} className="rounded-xl bg-violet-50 p-3 text-violet-950">
+                  <p className="text-xs font-bold uppercase opacity-70">{label}</p>
+                  <p className="mt-1 text-2xl font-black">{displayCount(value)}</p>
+                </div>
+              ))}
+            </div>
+            <h4 className="mt-5 font-bold">Errores por plataforma, versión y método</h4>
+            {authErrors.length === 0 ? <p className="mt-2 text-sm text-gray-600">Ningún error instrumentado en este periodo.</p> :
+              <div className="mt-2 overflow-x-auto">
+                <table className="w-full text-xs text-left">
+                  <thead><tr className="border-b"><th className="p-2">Evento</th><th>Plataforma / versión</th><th>Método</th><th>Código</th><th>Eventos</th></tr></thead>
+                  <tbody>{authErrors.map(row => <tr key={[row.event,row.platform,row.version,row.method,row.code].join('|')} className="border-b">
+                    <td className="p-2">{row.event}</td><td>{row.platform} / {row.version}</td><td>{row.method}</td><td>{row.code}</td><td>{displayCount(row.events)}</td>
+                  </tr>)}</tbody>
+                </table>
+              </div>}
+          </>}
         </div>
         <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-md">
           <h3 className="flex items-center gap-2 text-lg font-bold text-gray-900"><Activity className="h-5 w-5 text-amber-600" />Eficiencia Supabase (30 dias)</h3>
           <p className="mt-1 text-sm text-gray-600">El indicador por pagina debe bajar despues del despliegue.</p>
           <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
             {[
-              ['Paginas', Number(efficiencySnapshot?.page_views || 0).toLocaleString()],
-              ['Sesiones', Number(efficiencySnapshot?.sessions || 0).toLocaleString()],
-              ['Impresiones', Number(efficiencySnapshot?.ad_impressions || 0).toLocaleString()],
-              ['Por pagina', Number(efficiencySnapshot?.impressions_per_page || 0).toFixed(1)]
+              ['Paginas', displayCount(efficiencySnapshot?.page_views)],
+              ['Sesiones', displayCount(efficiencySnapshot?.sessions)],
+              ['Impresiones', displayCount(efficiencySnapshot?.ad_impressions)],
+              ['Por pagina', efficiencySnapshot?.impressions_per_page == null ? '—' : Number(efficiencySnapshot.impressions_per_page).toFixed(1)]
             ].map(([label, value]) => (
               <div key={label} className="rounded-xl bg-amber-50 p-3 text-amber-950">
                 <p className="text-xs font-bold uppercase opacity-70">{label}</p>

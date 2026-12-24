@@ -51,5 +51,5 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Session races and recovery security
-        run: node --test scripts/tests/auth-session-observer.test.mjs scripts/tests/auth-premium-security.test.mjs scripts/tests/discovery-access.test.mjs
+        run: node --test scripts/tests/auth-session-observer.test.mjs scripts/tests/auth-premium-security.test.mjs scripts/tests/discovery-access.test.mjs scripts/tests/auth-session-p0-regression.test.mjs
       - run: npm run build

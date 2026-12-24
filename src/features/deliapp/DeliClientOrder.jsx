@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { buildAuthPath } from '../../utils/authNavigation';
 import {
   Clock,
   KeyRound,
@@ -28,6 +29,8 @@ const ORDER_STATUS_LABEL = {
 };
 
 export default function DeliClientOrder({ user, fallbackNode }) {
+  const location = useLocation();
+  const authDestination = location.pathname + location.search + location.hash;
   const [loading, setLoading] = useState(true);
   const [merchants, setMerchants] = useState([]);
   const [selectedMerchantId, setSelectedMerchantId] = useState('');
@@ -107,7 +110,7 @@ export default function DeliClientOrder({ user, fallbackNode }) {
 
   const handleConfirmOrder = async (e) => {
     e.preventDefault();
-    if (!user?.id) {
+    if (!user?.id || user.is_anonymous) {
       setFeedback({ type: 'error', text: 'Inicia sesión en Geobooker para confirmar pedidos reales.' });
       return;
     }
@@ -368,9 +371,9 @@ export default function DeliClientOrder({ user, fallbackNode }) {
               {busy ? 'Enviando pedido…' : 'Confirmar pedido real'}
             </button>
           </div>
-          {!user?.id && (
+          {(!user?.id || user.is_anonymous) && (
             <p className="dl-note">
-              Necesitas <Link to="/login">iniciar sesión en Geobooker</Link> para confirmar tu pedido.
+              Necesitas <Link to={buildAuthPath('/login', authDestination)}>iniciar sesión en Geobooker</Link> o <Link to={buildAuthPath('/signup', authDestination)}>crear tu cuenta</Link> para confirmar tu pedido.
             </p>
           )}
         </form>

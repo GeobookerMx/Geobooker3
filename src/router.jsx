@@ -59,7 +59,6 @@ const FAQPage = lazy(() => import("./pages/FAQPage.jsx"));
 const SupportPage = lazy(() => import("./pages/SupportPage.jsx"));
 const PrivacyPolicyPage = lazy(() => import("./pages/PrivacyPolicyPage.jsx"));
 const TermsOfServicePage = lazy(() => import("./pages/TermsOfServicePage.jsx"));
-const RegisterPage = lazy(() => import("./pages/RegisterPage.jsx"));
 const BusinessFormPage = lazy(() => import("./pages/BusinessFormPage.jsx"));
 const CategoriesPage = lazy(() => import("./pages/CategoriesPage.jsx"));
 const DashboardPage = lazy(() => import("./pages/DashboardPage.jsx"));
@@ -143,6 +142,7 @@ export default function AppRouter() {
           <Route path="/deliapp/*" element={<DeliApp />} />
           <Route path="/welcome" element={<WelcomePage />} />
           <Route path="/signup" element={<SignupPage />} />
+          <Route path="/register" element={<SignupPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
@@ -240,7 +240,6 @@ export default function AppRouter() {
         >
           <Route path="/business/register" element={<BusinessFormPage />} />
           <Route path="/space/register" element={<BusinessFormPage />} />
-          <Route path="/register" element={<RegisterPage />} />
         </Route>
 
         <Route

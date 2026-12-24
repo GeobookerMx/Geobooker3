@@ -1,9 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { buildAuthPath, resolveAuthNext } from '../utils/authNavigation';
 import { MapPin, Search, Star, Zap, Shield, Heart } from 'lucide-react';
 
 const WelcomePage = () => {
     const [animated, setAnimated] = useState(false);
+    const [searchParams] = useSearchParams();
+    const nextDestination = resolveAuthNext(searchParams);
 
     useEffect(() => {
         // Trigger animations after component mounts
@@ -76,14 +79,14 @@ const WelcomePage = () => {
                 {/* Action buttons */}
                 <div className={`w-full max-w-sm space-y-4 transform transition-all duration-700 delay-500 ${animated ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'}`}>
                     <Link
-                        to="/signup"
+                        to={buildAuthPath('/signup', nextDestination)}
                         className="block w-full bg-gradient-to-r from-pink-500 via-purple-500 to-purple-600 text-white text-center py-4 px-6 rounded-2xl text-lg font-bold hover:shadow-2xl hover:scale-[1.02] transition-all duration-300 shadow-xl"
                     >
                         🚀 Comenzar Gratis
                     </Link>
 
                     <Link
-                        to="/login"
+                        to={buildAuthPath('/login', nextDestination)}
                         className="block w-full bg-white/80 backdrop-blur-sm border-2 border-purple-200 text-purple-600 text-center py-4 px-6 rounded-2xl text-lg font-semibold hover:bg-purple-50 hover:border-purple-300 transition-all duration-300"
                     >
                         Ya tengo cuenta

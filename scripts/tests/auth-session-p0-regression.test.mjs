@@ -102,7 +102,7 @@ test('legacy register shares signup and guarded routes preserve destination; no 
 });
 
 test('admin diagnostics migration gates aggregates with verified owner access; retains RLS',()=>{
-  const sql=read('supabase/migrations/20261224143600_admin_auth_diagnostics.sql');
+  const sql=read('supabase/migrations/20261224162946_admin_auth_diagnostics.sql');
   assert.match(sql,/IF auth\.uid\(\) IS NULL OR NOT private\.is_admin\(auth\.uid\(\)\)/);
   assert.match(sql,/private\.admin_auth_diagnostics_v1[\s\S]*SECURITY DEFINER[\s\S]*SET search_path = pg_catalog/i);
   assert.match(sql,/public\.admin_auth_diagnostics_v1[\s\S]*SECURITY INVOKER/i);

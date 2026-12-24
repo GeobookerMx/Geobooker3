@@ -31,7 +31,7 @@ INSERT INTO public.businesses VALUES(now());
 CREATE VIEW public.admin_app_user_funnel_v1 WITH (security_invoker=true) AS SELECT 'desktop'::text platform, count(*) download_clicks_30d,0::bigint google_play_clicks_30d,0::bigint app_store_clicks_30d,0::bigint download_hub_clicks_30d,count(*) app_or_web_sessions_30d,0::bigint profile_signups_30d,0::bigint tracked_signups_30d,0::bigint tracked_logins_30d FROM public.user_sessions;
 CREATE VIEW public.admin_efficiency_snapshot_v1 WITH (security_invoker=true) AS SELECT count(*) page_views,count(*) sessions,0::bigint ad_impressions,0::numeric impressions_per_page FROM public.user_sessions;
 `);
-await db.exec(readFileSync(new URL('../../supabase/migrations/20261224143600_admin_auth_diagnostics.sql', import.meta.url),'utf8'));
+await db.exec(readFileSync(new URL('../../supabase/migrations/20261224162946_admin_auth_diagnostics.sql', import.meta.url),'utf8'));
 await db.exec("SET ROLE authenticated; SELECT set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false)");
 const raw=(await db.query('select count(*) n from public.user_sessions')).rows[0];
 assert.equal(Number(raw.n),1,'raw RLS must still show own event only');

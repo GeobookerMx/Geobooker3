@@ -5,7 +5,7 @@
 - Corrige las referencias no definidas en SignupPage; una única vista de alta atiende también /register. No se considera una cuenta nueva confirmada por una respuesta sin sesión. Los efectos de alta (analytics, bienvenida y referido) sólo se intentan después de sesión verificada; no bloquean la autenticación.
 - Destino común validado, expira y se consume una vez. Se mantiene el retorno desde Agregar Negocio, DeliApp cliente, restaurantes y repartidores, y la recuperación de contraseña. La compatibilidad lee el destino de versiones antiguas; localStorage sólo se usa para el retorno cuando es necesario.
 - Perfil: UPDATE de columnas permitidas después de comprobar sesión, sin intentar actualizar id. Errores clasificados y documentados. Seguimiento de intentos de registro de negocios y expedientes DeliApp sin guardar sus datos personales.
-- Migración 20261224143600: agregados administrativos autorizados, sin ampliar el SELECT de filas originales ni desactivar RLS. Nueva UI de diagnóstico con 7/30/90 días, cuentas confirmadas y errores por método, plataforma y versión. Antiguas métricas de app y eficiencia conservan ventana de 30 días.
+- Migración 20261224162946: agregados administrativos autorizados, sin ampliar el SELECT de filas originales ni desactivar RLS. Nueva UI de diagnóstico con 7/30/90 días, cuentas confirmadas y errores por método, plataforma y versión. Antiguas métricas de app y eficiencia conservan ventana de 30 días.
 - Pruebas de regresión que ejecutan los manejadores reales con clientes simulados, y verificación del acceso al agregador con roles anónimo, autenticado no admin y admin. No se aplica ninguna migración automáticamente.
 
 ## Pruebas y límites

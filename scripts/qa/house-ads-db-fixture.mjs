@@ -21,7 +21,7 @@ try {
     create table public.ad_campaigns(id uuid primary key default gen_random_uuid(),ad_space_id uuid,status text,payment_status text,is_demo boolean,start_date date,end_date date);
     insert into public.ad_spaces values ('${space}','max_espacio',true),('${card}','tarjeta_patrocinada',true);
   `);
-  await db.exec(readFileSync(new URL('../../supabase/migrations/20261227022415_own_advertising.sql',import.meta.url),'utf8'));
+  await db.exec(readFileSync(new URL('../../supabase/migrations/20261227023449_own_advertising.sql',import.meta.url),'utf8'));
   const row = `insert into public.house_ad_campaigns(id,ad_space_id,advertiser_name,title,cta_url,desktop_path,start_date,end_date,target_country) values('${campaign}','${space}','LovIA','Conoce LovIA','https://lovia.com.mx/','${admin}/house-ads/${token}.png',current_date,current_date+5,'MX')`;
   await db.exec(`set role authenticated; set request.jwt.claim.sub='${ordinary}'`);
   await assert.rejects(()=>db.exec(row),/row-level security|policy/i);

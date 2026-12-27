@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 const read = p => readFileSync(new URL('../../'+p,import.meta.url),'utf8');
-const migration = read('supabase/migrations/20261227022415_own_advertising.sql');
+const migration = read('supabase/migrations/20261227023449_own_advertising.sql');
 const panel = read('src/components/admin/HouseAdsPanel.jsx');
 const slot = read('src/components/ads/HouseAdSlot.jsx');
 const home = read('src/pages/HomePage.jsx');

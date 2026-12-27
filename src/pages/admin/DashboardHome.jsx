@@ -490,6 +490,14 @@ export default function DashboardHome() {
         <p className="text-gray-600 mt-1">Resumen de actividad y métricas principales</p>
       </div>
 
+      <Link to="/admin/ads?tab=house" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-indigo-50 p-4 hover:bg-indigo-100">
+        <div>
+          <h2 className="font-bold text-indigo-950">Publicidad propia / Demo</h2>
+          <p className="text-sm text-indigo-800">Sube, previsualiza y activa anuncios propios sin afectar ventas.</p>
+        </div>
+        <span className="flex items-center gap-1 font-semibold text-indigo-800">Administrar <ArrowUpRight className="w-4 h-4" /></span>
+      </Link>
+
       {/* Seguridad operativa y recordatorios criticos */}
       <div className={`rounded-xl border p-5 shadow-md ${hasSecurityAlerts ? 'border-red-200 bg-red-50' : 'border-amber-200 bg-amber-50'}`}>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">

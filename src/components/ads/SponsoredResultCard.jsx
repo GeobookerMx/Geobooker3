@@ -4,18 +4,20 @@ import React from 'react';
 import useEnterprisePriorityCampaigns from '../../hooks/useEnterprisePriorityCampaigns';
 import { ExternalLink, MapPin } from 'lucide-react';
 import GeobookerPromoPlaceholder from './GeobookerPromoPlaceholder';
+import HouseAdSlot from './HouseAdSlot';
 
-export default function SponsoredResultCard({ context, showPlaceholder = true }) {
+export default function SponsoredResultCard({ context, showPlaceholder = true, allowHouse = false }) {
     const { currentCampaign, hasCampaigns, hasEnterprise } = useEnterprisePriorityCampaigns('sponsored_results', context);
 
-    // Show placeholder when no campaigns (if enabled)
+    const fallback = showPlaceholder ? <GeobookerPromoPlaceholder variant="inline" rotate={true} /> : null;
+    // House ads are web-only fallback; real campaigns always retain priority.
     if (!hasCampaigns || !currentCampaign) {
-        return showPlaceholder ? <GeobookerPromoPlaceholder variant="inline" rotate={true} /> : null;
+        return allowHouse ? <HouseAdSlot spaceName="tarjeta_patrocinada" fallback={fallback} /> : fallback;
     }
 
     const creative = currentCampaign.ad_creatives?.[0];
     if (!creative) {
-        return showPlaceholder ? <GeobookerPromoPlaceholder variant="inline" rotate={true} /> : null;
+        return allowHouse ? <HouseAdSlot spaceName="tarjeta_patrocinada" fallback={fallback} /> : fallback;
     }
 
     const handleClick = () => {

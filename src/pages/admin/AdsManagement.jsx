@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../../lib/supabase';
 import { toast } from 'react-hot-toast';
+import { useSearchParams } from 'react-router-dom';
 import {
   BarChart3, Users, Building, MousePointer2, MousePointer,
   Calendar, CheckCircle2, AlertCircle, Clock,
@@ -16,6 +17,7 @@ import ImpressionsChart from '../../components/admin/charts/ImpressionsChart';
 import SpacePerformanceChart from '../../components/admin/charts/SpacePerformanceChart';
 import TopCampaignsTable from '../../components/admin/charts/TopCampaignsTable';
 import RevenueChart from '../../components/admin/charts/RevenueChart';
+import HouseAdsPanel from '../../components/admin/HouseAdsPanel';
 
 const AdsManagement = () => {
   const [adSpaces, setAdSpaces] = useState([]);
@@ -23,7 +25,8 @@ const AdsManagement = () => {
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(null); // ID de la campaAa siendo procesada
   const [contractLoading, setContractLoading] = useState(null);
-  const [activeTab, setActiveTab] = useState('campaigns');
+  const [searchParams] = useSearchParams();
+  const [activeTab, setActiveTab] = useState(() => searchParams.get('tab') === 'house' ? 'house' : 'campaigns');
   const [statusFilter, setStatusFilter] = useState('active'); // filtro controlado
   const [selectedCampaign, setSelectedCampaign] = useState(null); // Para el modal de detalles
   const [previewCampaign, setPreviewCampaign] = useState(null); // Para el modal de vista previa
@@ -444,6 +447,15 @@ const AdsManagement = () => {
             CampaAas
           </button>
           <button
+            type="button"
+            onClick={() => setActiveTab('house')}
+            className={`py-4 px-1 border-b-2 font-medium text-sm ${activeTab === 'house'
+              ? 'border-indigo-500 text-indigo-700'
+              : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'}`}
+          >
+            Publicidad propia / Demo
+          </button>
+          <button
             onClick={() => setActiveTab('analytics')}
             className={`py-4 px-1 border-b-2 font-medium text-sm ${activeTab === 'analytics'
               ? 'border-blue-500 text-blue-600'
@@ -456,6 +468,7 @@ const AdsManagement = () => {
       </div>
 
       {/* Contenido segAn tab */}
+      {activeTab === 'house' && <HouseAdsPanel adSpaces={adSpaces} />}
       {activeTab === 'campaigns' && (
         <div>
           <div className="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">

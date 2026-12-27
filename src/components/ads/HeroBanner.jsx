@@ -6,6 +6,7 @@ import useAdTracking from '../../hooks/useAdTracking';
 import { getStoredUserCountryCode, loadEnterpriseCampaigns } from '../../services/adService';
 import GeobookerPromoPlaceholder from './GeobookerPromoPlaceholder';
 import ReportAdButton from './ReportAdButton';
+import HouseAdSlot from './HouseAdSlot';
 
 /**
  * Banner principal de publicidad (Primera Plana)
@@ -76,13 +77,13 @@ export default function HeroBanner() {
 
     // Show Geobooker promo placeholder when no campaigns
     if (!hasCampaigns || !currentCampaign) {
-        return <GeobookerPromoPlaceholder variant="banner" rotate={true} />;
+        return <HouseAdSlot spaceName="max_espacio" fallback={<GeobookerPromoPlaceholder variant="banner" rotate={true} />} />;
     }
 
     const creative = currentCampaign.ad_creatives?.[0];
 
     if (!creative) {
-        return <GeobookerPromoPlaceholder variant="banner" rotate={true} />;
+        return <HouseAdSlot spaceName="max_espacio" fallback={<GeobookerPromoPlaceholder variant="banner" rotate={true} />} />;
     }
 
     return (

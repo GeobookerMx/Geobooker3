@@ -6,6 +6,7 @@ import SearchBar from '../components/SearchBar';
 // Lazy load the map component for faster initial load
 const BusinessMap = lazy(() => import('../components/BusinessMap'));
 const HeroBanner = lazy(() => import('../components/ads/HeroBanner'));
+const HouseAdSlot = lazy(() => import('../components/ads/HouseAdSlot'));
 const CarouselAd = lazy(() => import('../components/ads/CarouselAd'));
 const StickyBanner = lazy(() => import('../components/ads/StickyBanner'));
 const InterstitialAd = lazy(() => import('../components/ads/InterstitialAd'));
@@ -1620,6 +1621,13 @@ const HomePage = () => {
         </Suspense>
       )}
 
+      {/* Publicidad propia: web/PWA only; do not enable mobile-native legacy formats. */}
+      {showDeferredAds && !isNativeApp && !showLegacyAdFormats && (
+        <Suspense fallback={null}>
+          <HouseAdSlot spaceName="max_espacio" />
+        </Suspense>
+      )}
+
       {/*  La IA de Geobooker te recomienda */}
       <div className="container mx-auto px-4 py-4">
         <AIRecommendations />
@@ -1630,7 +1638,7 @@ const HomePage = () => {
         showSponsoredCardV1 && businesses.length > 0 && (
           <div className="container mx-auto px-4 py-6">
             <div className="max-w-4xl mx-auto space-y-4">
-              <SponsoredResultCard context={{ search: true, location: userLocation }} />
+              <SponsoredResultCard context={{ search: true, location: userLocation }} allowHouse={!isNativeApp} />
             </div>
           </div>
         )

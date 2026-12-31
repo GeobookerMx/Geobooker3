@@ -362,10 +362,10 @@ export default function DeliMerchantKitchen({ merchant, userId }) {
           <dl className="dl-dl">
             <div><dt>Pedidos entregados registrados</dt><dd>{deliveredOrders.length}</dd></div>
             <div><dt>Venta bruta de alimentos</dt><dd>{formatMXN(deliveredSalesCents)}</dd></div>
-            <div><dt>Cuota comercial Plan C (5%, tope $3,600/año)</dt><dd>-{formatMXN(deliveredFeesCents)}</dd></div>
+            <div><dt>Cuota comercial registrada (pendiente conciliación)</dt><dd>-{formatMXN(deliveredFeesCents)}</dd></div>
             <div><dt><strong>Neto estimado para tu comercio</strong></dt><dd className="dl-pos"><strong>{formatMXN(deliveredNetCents)}</strong></dd></div>
             <div><dt>Cuenta CLABE registrada</dt><dd>{merchant?.payout_clabe_last4 ? `**** ${merchant.payout_clabe_last4}` : 'Pendiente de capturar'}</dd></div>
-            <div><dt>Calendario semanal SPEI</dt><dd>Corte domingo · Reporte lunes · Depósito miércoles</dd></div>
+            <div><dt>Calendario semanal SPEI</dt><dd>Martes y viernes previstos · sujetos a habilitación y conciliación</dd></div>
           </dl>
         </div>
       )}

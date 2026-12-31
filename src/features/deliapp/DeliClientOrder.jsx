@@ -36,7 +36,7 @@ export default function DeliClientOrder({ user, fallbackNode }) {
   const [selectedMerchantId, setSelectedMerchantId] = useState('');
   const [cart, setCart] = useState({});
   const [fulfillmentMode, setFulfillmentMode] = useState('delivery');
-  const [paymentMethod, setPaymentMethod] = useState('cash');
+  const [paymentMethod, setPaymentMethod] = useState('transfer_pilot');
   const [tipCents, setTipCents] = useState(0);
   const [deliveryAddress, setDeliveryAddress] = useState('');
   const [deliveryNotes, setDeliveryNotes] = useState('');
@@ -108,45 +108,9 @@ export default function DeliClientOrder({ user, fallbackNode }) {
     });
   };
 
-  const handleConfirmOrder = async (e) => {
+  const handleConfirmOrder = (e) => {
     e.preventDefault();
-    if (!user?.id || user.is_anonymous) {
-      setFeedback({ type: 'error', text: 'Inicia sesión en Geobooker para confirmar pedidos reales.' });
-      return;
-    }
-    if (!activeMerchant || selectedLines.length === 0) return;
-
-    setBusy(true);
-    setFeedback({ type: '', text: '' });
-    try {
-      const result = await createPilotOrder({
-        merchantId: activeMerchant.id,
-        items: selectedLines.map((l) => ({ item_id: l.id, qty: l.qty })),
-        fulfillmentMode,
-        paymentMethod,
-        tipCents: fulfillmentMode === 'delivery' ? tipCents : 0,
-        deliveryAddress: fulfillmentMode === 'delivery' ? deliveryAddress : '',
-        deliveryNotes,
-        distanceKm: 2,
-        cashChangeForCents:
-          paymentMethod === 'cash' && Number(cashChangePesos) > 0
-            ? Math.round(Number(cashChangePesos) * 100)
-            : null
-      });
-      setCart({});
-      setTipCents(0);
-      setCashChangePesos('');
-      setFeedback({
-        type: 'ok',
-        text: `Pedido ${result.order_code} enviado a cocina. Guarda tu PIN de entrega: ${result.delivery_pin_code}.`
-      });
-      const refreshed = await fetchMyCustomerOrders(user.id);
-      setMyOrders(refreshed);
-    } catch (err) {
-      setFeedback({ type: 'error', text: err.message });
-    } finally {
-      setBusy(false);
-    }
+    setFeedback({type:'error',text:'Vista de prueba: no se crea ningún pedido ni se cobra.'});
   };
 
   if (loading) {
@@ -289,8 +253,8 @@ export default function DeliClientOrder({ user, fallbackNode }) {
               onChange={(e) => setPaymentMethod(e.target.value)}
               disabled={busy}
             >
-              <option value="cash">Efectivo al entregar</option>
-              <option value="transfer_pilot">Transferencia SPEI verificada</option>
+              <option value="transfer_pilot">Transferencia SPEI prevista (no habilitada)</option>
+              <option value="cash">Efectivo (simulación)</option>
             </select>
           </label>
 
@@ -354,26 +318,27 @@ export default function DeliClientOrder({ user, fallbackNode }) {
             {fulfillmentMode === 'delivery' && (
               <>
                 <div><dt>Envío dinámico</dt><dd>{formatMXN(econ.deliveryFeeCents)}</dd></div>
-                <div><dt>Servicio plataforma (6%)</dt><dd>{formatMXN(econ.serviceFeeCents)}</dd></div>
+                <div><dt>Servicio plataforma (6% + IVA)</dt><dd>{formatMXN(econ.serviceFeeCents)}</dd></div>
                 <div><dt>Propina (100% repartidor)</dt><dd>{formatMXN(tipCents)}</dd></div>
               </>
             )}
-            <div><dt><strong>Total a pagar</strong></dt><dd><strong>{formatMXN(econ.customerTotalCents)}</strong></dd></div>
+            <div><dt><strong>Total estimado (sin autorización de cobro)</strong></dt><dd><strong>{formatMXN(econ.customerTotalCents)}</strong></dd></div>
           </dl>
 
           <div className="dl-actions">
             <button
               type="submit"
               className="dl-btn-yellow"
-              disabled={busy || !activeMerchant.kitchen_open || foodCents <= 0}
+              disabled={true} aria-describedby="deliapp-checkout-pending"
               style={{ width: '100%' }}
             >
-              {busy ? 'Enviando pedido…' : 'Confirmar pedido real'}
+              Pedidos reales pendientes de habilitación
             </button>
           </div>
+          <p id="deliapp-checkout-pending" className="dl-note">La cotización por ruta y la confirmación del pago requieren validación del servidor. Esta vista no crea pedidos ni cobra.</p>
           {(!user?.id || user.is_anonymous) && (
             <p className="dl-note">
-              Necesitas <Link to={buildAuthPath('/login', authDestination)}>iniciar sesión en Geobooker</Link> o <Link to={buildAuthPath('/signup', authDestination)}>crear tu cuenta</Link> para confirmar tu pedido.
+              Puedes <Link to={buildAuthPath('/login', authDestination)}>iniciar sesión en Geobooker</Link> o <Link to={buildAuthPath('/signup', authDestination)}>crear tu cuenta</Link> para probar el acceso. Los pedidos reales siguen pendientes de habilitación.
             </p>
           )}
         </form>

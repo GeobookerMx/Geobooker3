@@ -14,58 +14,39 @@ import {
 
 const ROOT = process.cwd();
 
-test('computeOrderEconomics handles pilot cash/SPEI without Stripe fees and keeps positive margin', () => {
-  const cashRes = computeOrderEconomics({
-    foodCents: 25000,
-    km: 2,
-    approachKm: 1,
-    waitMinutes: 5,
-    tipCents: 2000,
-    paymentMethod: 'cash'
-  });
-
-  assert.equal(cashRes.routePayCents, 3600);
-  assert.equal(cashRes.waitPayCents, 0);
-  assert.equal(cashRes.serviceFeeCents, 1500); // 6% of $250
-  assert.equal(cashRes.processorFeeGeobookerCents, 0);
-  assert.equal(cashRes.processorFeeMerchantCents, 0);
-  assert.ok(cashRes.deliveryFeeCents >= 5500);
-  assert.ok(cashRes.contributionCents > 0);
-
-  const cardRes = computeOrderEconomics({
-    foodCents: 25000,
-    km: 2,
-    approachKm: 1,
-    waitMinutes: 5,
-    tipCents: 2000,
-    paymentMethod: 'card_future'
-  });
-  assert.ok(cardRes.processorFeeGeobookerCents > 0);
-  assert.ok(cashRes.contributionCents > cardRes.contributionCents);
+test('public DeliApp estimate omits internal margin and processor fee fields', () => {
+  const options = {foodCents:25000,km:2,approachKm:1,waitMinutes:5,tipCents:2000};
+  for (const paymentMethod of ['cash','transfer_pilot','card_future']) {
+    const estimate=computeOrderEconomics({...options,paymentMethod});
+    assert.equal(estimate.routePayCents,3600);
+    assert.equal(estimate.waitPayCents,0);
+    assert.equal(estimate.serviceBaseCents,1500);
+    assert.equal(estimate.serviceVatCents,240);
+    assert.equal(estimate.serviceFeeCents,1740);
+    assert.ok(estimate.deliveryFeeCents>=5500);
+    for (const privateKey of ['processorFeeGeobookerCents','processorFeeMerchantCents','contributionCents','operatingCents','reserveCents']) {
+      assert.ok(!Object.hasOwn(estimate, privateKey), 'Public estimate must not contain private economics: '+privateKey);
+    }
+  }
 });
 
-test('computeMerchantPlanCFee enforces $3,600 MXN annual cap and $600 founder bonus', () => {
-  const firstMonthFounder = computeMerchantPlanCFee({
-    deliveredFoodCents: 1000000, // $10,000 sales -> $500 5% fee
-    annualFeeAccruedCents: 0,
-    isFounder: true,
-    founderCreditRemainingCents: 60000
-  });
-  assert.equal(firstMonthFounder.rawFeeCents, 50000);
-  assert.equal(firstMonthFounder.founderCreditAppliedCents, 50000);
-  assert.equal(firstMonthFounder.netChargedToMerchantCents, 0);
-  assert.equal(firstMonthFounder.remainingAnnualCapCents, 310000);
-
-  const nearCap = computeMerchantPlanCFee({
-    deliveredFoodCents: 500000, // 5% = $250
-    annualFeeAccruedCents: 350000, // only $100 left to hit $3,600 cap
-    isFounder: false
-  });
-  assert.equal(nearCap.cappedFeeCents, 10000);
-  assert.equal(nearCap.remainingAnnualCapCents, 0);
-  assert.equal(nearCap.capReached, true);
+test('Plan C applies base cap plus IVA with no duplicate Founder charge', () => {
+  for (const plan of ['base','founder_prepaid']) {
+    const r=computeMerchantPlanCFee({deliveredFoodCents: 1000000,annualFeeAccruedCents:0,plan});
+    assert.equal(r.netChargedToMerchantCents,0);
+    assert.equal(r.newAccruedCents,0);
+  }
+  const r=computeMerchantPlanCFee({deliveredFoodCents:500000,annualFeeAccruedCents:350000});
+  assert.equal(r.cappedFeeCents,10000);
+  assert.equal(r.vatCents,1600);
+  assert.equal(r.netChargedToMerchantCents,11600);
+  assert.equal(r.remainingAnnualCapCents,0);
+  assert.equal(r.capReached,true);
+  const trip=computeOrderEconomics({foodCents:30000,km:5,waitMinutes:7});
+  assert.equal(trip.routePayCents,6300);
+  assert.equal(trip.waitPayCents,300);
+  assert.equal(trip.serviceFeeCents,2088);
 });
-
 test('computeSatWithholdings enforces Art. 113-A/18-J rates with vs without RFC', () => {
   const courierWithRfc = computeSatWithholdings({
     subjectType: 'courier',
@@ -149,17 +130,15 @@ test('Phase 2 SQL migration enforces RLS, anti-self-verification and admin guard
   assert.ok(sql.includes("IF NOT public.deliapp_is_admin() THEN\n        RAISE EXCEPTION 'Admin access required';"));
 });
 
-test('computeAnnualLaunchTier enforces 1000 free / 1000 at 50% / 3000 at 25% and routes large chains to Geobooker Empresas', () => {
-  assert.equal(computeAnnualLaunchTier({ registrationRank: 1 }).annualCents, 0);
-  assert.equal(computeAnnualLaunchTier({ registrationRank: 1000 }).discountPct, 100);
-  assert.equal(computeAnnualLaunchTier({ registrationRank: 1001 }).discountPct, 50);
-  assert.equal(computeAnnualLaunchTier({ registrationRank: 2000 }).annualCents, 180000);
-  assert.equal(computeAnnualLaunchTier({ registrationRank: 2001 }).discountPct, 25);
-  assert.equal(computeAnnualLaunchTier({ registrationRank: 5000 }).annualCents, 270000);
-  assert.equal(computeAnnualLaunchTier({ registrationRank: 5001 }).annualCents, 360000);
-
-  const chain = computeAnnualLaunchTier({ registrationRank: 50, isLargeChain: true });
-  assert.equal(chain.isEnterprise, true);
-  assert.equal(chain.code, 'geobooker_empresas');
-  assert.equal(chain.annualCents, null);
+test('2027 Founder first 1000 verified only, 60% off + IVA', () => {
+  for (const rank of [1,1000]) {
+    const r=computeAnnualLaunchTier({registrationRank:rank});
+    assert.equal(r.annualCents,144000);
+    assert.equal(r.totalCents,167040);
+    assert.equal(r.discountPct,60);
+  }
+  for (const rank of [1001,2000,5001]) assert.equal(computeAnnualLaunchTier({registrationRank:rank}).eligible,false);
+  assert.throws(()=>computeAnnualLaunchTier({registrationRank:0}));
+  assert.equal(computeAnnualLaunchTier({registrationRank:1,now:Date.parse('2028-01-02')}).eligible,false);
+  assert.equal(computeAnnualLaunchTier({registrationRank:50,isLargeChain:true}).isEnterprise,true);
 });

@@ -134,7 +134,7 @@ export default function DeliQuickRestaurantModal({ open, onClose, user, busy, on
             </div>
             <div>
               <h2>¡Sube tu restaurante a DeliApp!</h2>
-              <p>Primeros <strong>1,000 negocios MX</strong> con anualidad <strong>GRATIS en 2027</strong> · Sin comisiones abusivas.</p>
+              <p>Registro gratis. Oferta prevista para los primeros <strong>1,000 negocios MX verificados en 2027:</strong> Anual Fundador <strong>$1,440 + IVA ($1,670.40 total)</strong>. No se cobra al registrarte.</p>
             </div>
           </div>
           {!done && (

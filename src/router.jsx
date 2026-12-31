@@ -68,6 +68,7 @@ const PremiumEntryPage = lazy(() => import("./pages/PremiumEntryPage.jsx"));
 
 // Ads / Publicidad - Lazy Loaded
 const AdvertisePage = lazy(() => import("./pages/AdvertisePage.jsx"));
+const CommercialCatalog2027 = lazy(() => import("./components/ads/CommercialCatalog2027.jsx"));
 const AdsPolicyPage = lazy(() => import("./pages/AdsPolicyPage.jsx"));
 const AdvertiseSuccessPage = lazy(() => import("./pages/AdvertiseSuccessPage.jsx"));
 const BillingPortal = lazy(() => import("./pages/BillingPortal.jsx"));
@@ -170,7 +171,7 @@ export default function AppRouter() {
           <Route path="/en/nearshoring-mexico" element={<NearshoringMexicoPage />} />
           <Route path="/en/mexico-business-directory" element={<MexicoBusinessDirectoryPage />} />
 
-          <Route path="/advertise" element={<AdvertisePage />} />
+          <Route path="/advertise" element={<CommercialCatalog2027 />} />
           <Route path="/r/:code" element={<ReferralLanding />} />
           <Route path="/download" element={<DownloadPage />} />
           <Route path="/biblioteca" element={<BibliotecaPage />} />
@@ -213,7 +214,7 @@ export default function AppRouter() {
           <Route path="/legal/fiscal" element={<FiscalInfoPage />} />
           <Route path="/guia-resico" element={<GuiaResicoPage />} />
           <Route path="/payment/oxxo-pending" element={<OxxoPendingPage />} />
-          <Route path="/enterprise" element={<EnterpriseLanding />} />
+          <Route path="/enterprise" element={<CommercialCatalog2027 />} />
           <Route path="/enterprise/media-kit" element={<EnterpriseMediaKit />} />
           <Route path="/enterprise/contact" element={<EnterpriseContact />} />
           <Route path="/enterprise/checkout" element={<EnterpriseCheckout />} />

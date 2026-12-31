@@ -21,63 +21,63 @@ const MARKETING_POSTS = [
     audience: 'Repartidores',
     channel: 'Facebook / Instagram',
     title: 'Reclutamiento de repartidores locales',
-    body: `🛵 ¿Repartes en moto o bici y te cansaste de ofertas de $25 pesos y comisiones ocultas?\n\nLlega DeliApp by GeoBooker a tu zona:\n✅ $36 MXN garantizados en viajes cortos (hasta 2 km)\n✅ $6/km adicional + $4/km de acercamiento\n✅ $1.50/min si te hacen esperar en cocina después de 5 min\n✅ 100% de tus propinas íntegras\n✅ Depósitos SPEI directo a tu CLABE cada MARTES y VIERNES\n✅ Sin castigos por rechazar ofertas\n\nRegistra tu perfil hoy mismo en:\n👉 https://geobooker.com.mx/deliapp/repartidor`
+    body: `🛵 Conoce DeliApp by GeoBooker.\nTarifa propuesta: $36 MXN base hasta 2 km + $9/km adicional y $1.50/min de espera según condiciones. Propinas íntegras. Registro sujeto a verificación; disponibilidad y liquidaciones pendientes de activación real.\nhttps://geobooker.com.mx/deliapp/repartidor`
   },
   {
     id: 'courier-reel',
     audience: 'Repartidores',
     channel: 'TikTok / Reels (20 seg)',
     title: 'Guion corto de alto impacto',
-    body: `[Escena 1 - 0:00 a 0:05] "¿Te ha tocado esperar 20 minutos en un restaurante para ganar $28 pesos?"\n[Escena 2 - 0:05 a 0:12] "En DeliApp by GeoBooker ganas desde $36 pesos en rutas cortas, te pagamos $1.50 por cada minuto extra de espera y el 100% de tu propina es tuya."\n[Escena 3 - 0:12 a 0:20] "Además te depositamos dos veces por semana —martes y viernes— directo a tu CLABE. Entra al enlace en nuestro perfil y regístrate como repartidor fundador."`
+    body: `[0–5 s] ¿Repartes en moto, auto o bici?\n[5–15 s] Conoce DeliApp: revisa la distancia y compensación antes de aceptar.\n[15–20 s] Regístrate. Operación sujeta a verificación y disponibilidad.`
   },
   {
     id: 'merchant-wa',
     audience: 'Restaurantes',
     channel: 'WhatsApp Business (prospección)',
     title: 'Mensaje directo para dueños de restaurante',
-    body: `Hola 👋 Te saluda el equipo de GeoBooker.\n\nEstamos abriendo el grupo de los *primeros 30 restaurantes fundadores* de *DeliApp by GeoBooker* en tu zona.\n\nA diferencia de las apps que cobran 25% a 35% por pedido (y te obligan a subir tus precios), en DeliApp:\n• Alta web gratuita y sin plazo forzoso\n• Plan C Híbrido: solo 5% sobre alimentos entregados, TOPADO a $3,600 MXN al año (IVA incluido). Al llegar al tope, pagas 0% el resto del año\n• Bono Fundadores: hasta $600 MXN o 60 días bonificados\n• Liquidación semanal SPEI cada miércoles\n• Tus clientes pagan precios de mostrador\n\n¿Te comparto el enlace de 3 minutos para apartar tu lugar entre los 30 fundadores? 👉 https://geobooker.com.mx/deliapp/negocios`
+    body: `Hola 👋 Conoce DeliApp by GeoBooker: registro gratis, plan base 0% sobre platillos y Plan C opcional 5% + IVA sobre alimentos entregados y pagados, con tope anual de $3,600 + IVA ($4,176 total). Anual Fundador: primeros 1,000 negocios verificados en México durante 2027, $1,440 + IVA ($1,670.40 total), incluye Premium y Plan C sin segundo 5%. Sujeto a cupo, verificación y operación disponible.\nhttps://geobooker.com.mx/deliapp/negocios`
   },
   {
     id: 'merchant-fb',
     audience: 'Restaurantes',
     channel: 'Facebook / Instagram',
-    title: 'Comparativa 5% topado vs. 30% tradicional',
-    body: `🍽️ Dueño de restaurante, cocina económica o cafetería: haz cuentas.\n\nSi vendes $20,000 al mes en apps tradicionales al 30%, regalas $72,000 MXN al año en comisiones.\n\nCon DeliApp by GeoBooker (Plan C Híbrido):\n💛 Pagas 5% sobre venta entregada, con un TOPE ANUAL de $3,600 MXN (IVA incluido)\n💛 Después del tope, tu comisión es 0% el resto del año\n💛 Ahorras más de $68,000 MXN al año y vendes a precio real de mostrador\n💛 Primeros 30 fundadores reciben hasta $600 MXN o 60 días bonificados\n\nRegistra tu sucursal hoy:\n👉 https://geobooker.com.mx/deliapp/negocios`
+    title: 'Plan C y Anual Fundador',
+    body: `🍽️ Tu cocina, tu precio. Registro gratis en DeliApp by GeoBooker. Conoce Plan C opcional (5% + IVA, tope anual $3,600 + IVA) y Anual Fundador ($1,440 + IVA para los primeros 1,000 negocios reales verificados durante 2027). Sin duplicar cargos del plan prepagado. Consulta disponibilidad y condiciones antes de contratar.\nhttps://geobooker.com.mx/deliapp/negocios`
   },
   {
     id: 'client-ads',
     audience: 'Clientes',
     channel: 'Google Ads / Meta Ads (radio 3 km)',
     title: 'Anuncio local — Precios de mostrador',
-    body: `Título 1: Pide comida local a precio de mostrador\nTítulo 2: DeliApp by GeoBooker · Efectivo o SPEI\nDescripción: Apoya a los restaurantes de tu colonia sin sobreprecios inflados. Paga en efectivo o transferencia, recibe con PIN de seguridad y propina 100% íntegra al repartidor.\nURL: https://geobooker.com.mx/deliapp`
+    body: `Título: Descubre restaurantes cercanos con DeliApp by GeoBooker.\nDescripción: consulta disponibilidad, precios de mostrador y desglose de entrega; operación pendiente de activación por disponibilidad real.\nhttps://geobooker.com.mx/deliapp`
   },
   {
     id: 'qr-counter',
     audience: 'Mostrador',
     channel: 'Volante / Calcomanía QR en restaurante',
     title: 'Texto para exhibidor de caja',
-    body: `¿Te gustó nuestra comida? 😋\nPídela directo a domicilio al MISMO PRECIO de mostrador en DeliApp by GeoBooker.\nEscanea este QR · Paga en efectivo o SPEI · Entrega segura con PIN.`
+    body: `¿Te gustó nuestra comida? Conoce nuestro menú en DeliApp by GeoBooker. Consulta disponibilidad y precio total. QR del menú de la sucursal verificada pendiente de generar.`
   }
 ];
 
 const LAUNCH_WAVES = [
   {
     wave: 'Oleada 1 · Semanas 1–2',
-    title: 'Concentrar 15 a 30 restaurantes fundadores en un solo cuadrante',
+    title: 'Captar restaurantes verificados donde haya demanda',
     detail:
-      'Enfoca la captación en una zona densa (ej. Coacalco Centro / Villa de las Flores) ofreciendo el bono Fundadores ($600 o 60 días) y el ahorro del Plan C frente al 30% de otras apps.'
+      'Prioriza densidad de restaurantes y repartidores cercanos; registro abierto sin zonas fijas. Valida cupos Fundador y condiciones antes de contacto.'
   },
   {
     wave: 'Oleada 2 · Semanas 2–3',
     title: 'Activar 20 a 40 repartidores locales verificados',
     detail:
-      'Publica los posts de pago garantizado ($36 base + $1.50/min espera + depósitos martes y viernes) en grupos locales de motos/bicis y aprueba sus expedientes en /admin/deliapp.'
+      'Verifica expedientes y capacidad; confirma compensaciones y liquidación antes de publicar campaña.'
   },
   {
     wave: 'Oleada 3 · Semana 4 en adelante',
     title: 'Encender demanda local con QR en mostrador y anuncios a 3 km',
     detail:
-      'Coloca exhibidores QR en los restaurantes fundadores y corre campañas geolocalizadas destacando precios reales de mostrador + pago en efectivo o SPEI.'
+      'Genera QR por sucursal y activa campañas solo cuando pagos y cobertura sean verificables.'
   }
 ];
 
@@ -106,10 +106,10 @@ export default function DeliLaunchKit() {
         <span className="dl-overline">
           <Rocket size={15} /> KIT COMERCIAL Y LANZAMIENTO · DELIAPP BY GEOBOOKER
         </span>
-        <h1>Argumentos ganadores y posts listos para crecer</h1>
+        <h1>Material de lanzamiento · borradores para revisar</h1>
         <p>
-          Material comercial oficial para atraer <strong>repartidores</strong> y{' '}
-          <strong>restaurantes fundadores</strong> destacando tus ventajas reales frente a Uber Eats, DiDi Food y Rappi.
+          Borradores pendientes de validación de operación; no enviar todavía. Material para atraer <strong>repartidores</strong> y{' '}
+          <strong>restaurantes fundadores</strong> con condiciones claras, sin prometer ingresos o cobertura.
         </p>
         <div className="dl-actions">
           <Link to="/deliapp/repartidor" className="dl-soft"><Bike size={16} /> Alta de repartidor</Link>
@@ -126,39 +126,39 @@ export default function DeliLaunchKit() {
             <span className="dl-overline"><Bike size={15} /> VENTANA REPARTIDORES</span>
             <DeliBowlMark size={28} />
           </div>
-          <h2>Gana más por cada entrega y cobra martes y viernes</h2>
+          <h2>Tarifas de referencia para repartidores</h2>
           <table className="dl-table">
             <thead>
               <tr>
                 <th>Concepto</th>
-                <th>Apps tradicionales</th>
+                <th>Condición</th>
                 <th>DeliApp</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td>Viaje corto (≤ 2 km)</td>
-                <td>$25 – $35</td>
-                <td className="dl-pos">$36 fijos</td>
+                <td>Hasta 2 km</td>
+                <td className="dl-pos">$36 base prevista</td>
               </tr>
               <tr>
                 <td>Km adicional</td>
-                <td>$3.50 – $7 opaco</td>
-                <td className="dl-pos">$6.00/km</td>
+                <td>Distancia adicional</td>
+                <td className="dl-pos">$9.00/km</td>
               </tr>
               <tr>
                 <td>Espera en cocina (&gt;5 min)</td>
-                <td>Casi nunca pagada</td>
+                <td>Después de 5 min</td>
                 <td className="dl-pos">$1.50/min</td>
               </tr>
               <tr>
                 <td>Propinas</td>
-                <td>Variable</td>
+                <td>Voluntaria</td>
                 <td className="dl-pos">100% íntegras</td>
               </tr>
               <tr>
                 <td>Depósitos SPEI</td>
-                <td>1 vez / semana</td>
+                <td>Conciliación previa</td>
                 <td className="dl-pos">Martes y Viernes</td>
               </tr>
             </tbody>
@@ -174,16 +174,16 @@ export default function DeliLaunchKit() {
             <span className="dl-overline"><Store size={15} /> VENTANA RESTAURANTES FUNDADORES</span>
             <DeliBowlMark size={28} />
           </div>
-          <h2>Deja de regalar el 30% de tus ventas en comisiones</h2>
+          <h2>Tu cocina, tu precio: conoce tus planes</h2>
           <p className="dl-note">
-            Ejemplo real con <strong>$20,000 MXN/mes</strong> en ventas a domicilio:
+            Condiciones de lanzamiento propuestas, pendientes de habilitación de pagos:
           </p>
           <dl className="dl-dl">
-            <div><dt>Apps tradicionales (30% mensual)</dt><dd className="dl-neg">$72,000 MXN / año</dd></div>
-            <div><dt>DeliApp Plan C (5% con tope anual IVA incl.)</dt><dd className="dl-pos">Máximo $3,600 MXN / año</dd></div>
-            <div><dt><strong>Ahorro anual para tu restaurante</strong></dt><dd className="dl-pos"><strong>$68,400 MXN / año</strong></dd></div>
-            <div><dt>Promo primeros 30 fundadores</dt><dd>Hasta $600 MXN o 60 días gratis</dd></div>
-            <div><dt>Liquidación semanal SPEI</dt><dd>Corte domingo · Depósito miércoles</dd></div>
+            <div><dt>Plan base</dt><dd>0% sobre platillos</dd></div>
+            <div><dt>Plan C opcional (5% + IVA)</dt><dd>Tope anual $3,600 + IVA ($4,176 total)</dd></div>
+            <div><dt>Anual Fundador (precio base)</dt><dd>$3,600 + IVA ($4,176 total)</dd></div>
+            <div><dt>Primeros 1,000 negocios verificados</dt><dd>$1,440 + IVA ($1,670.40 total)</dd></div>
+            <div><dt>Liquidación programada</dt><dd>Martes y viernes · previa conciliación</dd></div>
           </dl>
           <div className="dl-actions">
             <Link to="/deliapp/negocios" className="dl-soft">Apartar lugar de fundador &rarr;</Link>
@@ -191,7 +191,7 @@ export default function DeliLaunchKit() {
         </article>
       </div>
 
-      {/* Escalonamiento Comercial México 2027 (1,000 gratis · 50% · 25% · Empresas) */}
+      {/* Escalonamiento Comercial México 2027 (1,000 al 60% · Empresas) */}
       <section className="dl-card" style={{ borderTop: '5px solid #D51B4B' }}>
         <span className="dl-overline"><Sparkles size={15} /> PROGRAMA DE LANZAMIENTO MÉXICO 2027 · POR LOCAL INDEPENDIENTE</span>
         <h2>Escalonamiento de anualidades y canal Geobooker Empresas</h2>
@@ -212,7 +212,7 @@ export default function DeliLaunchKit() {
               <tr key={tier.code}>
                 <td><strong>{tier.range}</strong></td>
                 <td className="dl-pos">{tier.discountPct}%</td>
-                <td className="dl-pos">{tier.annualCents === 0 ? 'GRATIS (desde 1 ene 2027)' : `${formatMXN(tier.annualCents)} / año`}</td>
+                <td className="dl-pos">{formatMXN(tier.annualCents)} + IVA / año · Total {formatMXN(tier.totalCents)}</td>
                 <td>{tier.summary}</td>
               </tr>
             ))}
@@ -247,7 +247,7 @@ export default function DeliLaunchKit() {
       {/* Biblioteca de posts y anuncios copiables a 1 clic */}
       <section className="dl-card">
         <div className="dl-actions" style={{ justifyContent: 'space-between', marginTop: 0 }}>
-          <h2><Megaphone size={20} /> Posts, guiones y anuncios listos para publicar</h2>
+          <h2><Megaphone size={20} /> Posts y guiones · verificar antes de publicar</h2>
           <div className="dl-actions" style={{ marginTop: 0 }}>
             {['Todos', 'Repartidores', 'Restaurantes', 'Clientes', 'Mostrador'].map((tab) => (
               <button

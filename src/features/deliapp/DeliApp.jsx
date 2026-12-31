@@ -96,9 +96,9 @@ function Checkout({ data, act, busy }) {
     <>
       <div className="dl-hero">
         <div>
-          <small>COACALCO · COCINA MEXICANA</small>
+          <small>DEMO · COCINA MEXICANA</small>
           <h1>{shop.name}</h1>
-          <p><Clock size={16} /> {shop.eta}　·　{data.open ? 'Abierto para pedidos' : 'Cocina digital cerrada'}</p>
+          <p><Clock size={16} /> {shop.eta}　·　{data.open ? 'Cocina de ejemplo abierta' : 'Cocina de ejemplo cerrada'}</p>
         </div>
       </div>
       <div className="dl-cols">
@@ -138,7 +138,7 @@ function Checkout({ data, act, busy }) {
           {mode === 'delivery' && <p>Entrega local · Cobertura en tu zona<br />Envío {money(deliveryFee)}</p>}
           <p>{qty.reduce((a, b) => a + b, 0)} artículos</p>
           <h3>Total {money(total(shop, qty, mode))}</h3>
-          <button disabled={!data.open || busy || !qty.some(Boolean)} onClick={buy}>Confirmar pedido</button>
+          <p className="dl-note">Demostración: no cobra ni genera un pedido real.</p><button disabled={!data.open || busy || !qty.some(Boolean)} onClick={buy}>Simular pedido</button>
         </section>
       </div>
     </>
@@ -420,6 +420,16 @@ export default function DeliApp() {
         })}
       </nav>
 
+      {!native && !isInvitePreview && <section className="dl-card" aria-label="DeliApp 2027 pruebas">
+        <DeliBrandLockup linked={false} statusBadge="PRUEBAS 2027" />
+        <h2>Explora las próximas herramientas de DeliApp</h2>
+        <p className="dl-note">Despliegue progresivo: prueba tu acceso y conoce las interfaces. Los pedidos, pagos y liquidaciones reales aún no están habilitados en esta versión web.</p>
+        <div className="dl-actions">
+          <a className="dl-btn-yellow" href="/deliapp-centro-demo.html">🍳 Probar centro de restaurante (demo)</a>
+          <Link className="dl-soft" to="/deliapp/tarifas">Consultar tarifas previstas</Link>
+        </div>
+        <div className="dl-subbox" style={{marginTop:12}}><strong>📦 DeliApp Express · Próximamente</strong><p className="dl-note">Envíos de paquetes con cotizador, repartidor verificado y doble código. Servicio aún no disponible.</p></div>
+      </section>}
       {msg && <p role="status" className="dl-msg">{msg}</p>}
       <DeliWebPost
         role={role}

@@ -9,11 +9,11 @@ const AEO_BY_ROLE = {
     faqs: [
       {
         q: '¿Qué es DeliApp by GeoBooker y cómo funciona?',
-        a: 'DeliApp by GeoBooker conecta a personas en México con restaurantes y comercios locales verificados en GeoBooker para consultar menús a precio real de mostrador, pedir para entrega o recolección en tienda y confirmar la entrega con PIN de 4 dígitos.'
+        a: 'DeliApp by GeoBooker prepara un servicio para consultar menús y solicitar entrega o recolección con PIN. En esta fase web puedes explorar las herramientas y el registro; los pedidos reales todavía no están habilitados.'
       },
       {
         q: '¿Qué diferencia hay entre aparecer en GeoBooker y tener reparto en DeliApp?',
-        a: 'Aparecer en el directorio de GeoBooker muestra la ficha informativa del negocio. Tener reparto habilitado en DeliApp requiere que el comercio haya completado su alta web, tenga su menú aprobado y mantenga su cocina abierta dentro del radio de cobertura.'
+        a: 'Aparecer en el directorio de GeoBooker muestra la ficha informativa del negocio. La futura operación requiere además del comercio aprobado, cocina abierta, repartidor disponible cercano, ruta y pago verificados. La consulta no confirma disponibilidad.'
       }
     ]
   },
@@ -39,7 +39,7 @@ const AEO_BY_ROLE = {
       },
       {
         q: '¿Qué depende de la zona o del vehículo?',
-        a: 'La disponibilidad de pedidos depende de los comercios activos en tu zona; los documentos requeridos y la exclusión STPS estimada dependen del tipo de vehículo seleccionado. El simulador muestra una estimación ilustrativa, no un ingreso garantizado.'
+        a: 'La disponibilidad de pedidos depende de los comercios activos en tu zona; los documentos requeridos dependen del tipo de vehículo seleccionado; las obligaciones de seguridad social se validarán con las reglas vigentes. El simulador muestra una estimación ilustrativa, no un ingreso garantizado.'
       }
     ]
   }
@@ -74,7 +74,7 @@ export default function DeliAeoAnswers({ role = 'cliente' }) {
         <div className="dl-subbox" style={{ marginBottom: 14 }}>
           <strong><MapPin size={15} style={{ display: 'inline', verticalAlign: '-2px' }} /> ¿DeliApp entrega en mi colonia?</strong>
           <p className="dl-note" style={{ margin: '4px 0 10px' }}>
-            Consulta cobertura por código postal (5 dígitos) o colonia/municipio en México. Las direcciones consultadas no se guardan ni se indexan.
+            Consulta orientativa por código postal o municipio en México. No confirma cobertura de entrega en tiempo real. No introduzcas tu domicilio.
           </p>
           <form
             className="dl-actions"
@@ -93,7 +93,7 @@ export default function DeliAeoAnswers({ role = 'cliente' }) {
               style={{ flex: '1 1 220px', minHeight: 42, padding: '8px 12px', borderRadius: 12, border: '1.5px solid #d5cfe0' }}
             />
             <button type="submit" className="dl-soft">
-              <Search size={15} /> Consultar cobertura
+              <Search size={15} /> Consulta orientativa
             </button>
           </form>
 
@@ -101,11 +101,11 @@ export default function DeliAeoAnswers({ role = 'cliente' }) {
             <div role="status" className="dl-note" style={{ marginTop: 10, padding: '10px 12px', background: '#fff', borderRadius: 12 }}>
               {coverageResult.matchedCity ? (
                 <>
-                  <strong>{coverageResult.matchedCity}</strong> forma parte de la cobertura nacional de registro de <strong>GeoBooker y DeliApp México</strong>. La entrega a domicilio aparece habilitada únicamente en negocios verificados con cocina abierta dentro de tu radio local.
+                  <strong>{coverageResult.matchedCity}</strong> forma parte de la cobertura nacional de registro de <strong>GeoBooker y DeliApp México</strong>. El registro no garantiza reparto. La disponibilidad se verificará por restaurante, repartidor cercano, ruta y pago.
                 </>
               ) : (
                 <>
-                  Consulta para <strong>{coverageResult.query}</strong>: GeoBooker y DeliApp aceptan altas de comercios y repartidores en los <strong>32 estados de México</strong>. Si aún no ves reparto activo en tu colonia, aparecerá automáticamente en cuanto se apruebe el primer comercio local.
+                  Consulta para <strong>{coverageResult.query}</strong>: GeoBooker y DeliApp aceptan altas de comercios y repartidores en los <strong>32 estados de México</strong>. La aprobación de un comercio por sí sola no activa reparto. Se requiere operación verificada y disponibilidad de repartidores cercanos.
                 </>
               )}
               <div className="dl-actions" style={{ marginTop: 8 }}>

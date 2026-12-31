@@ -146,7 +146,7 @@ export default function DeliCourierDownload() {
           <div className="dl-subbox" style={{ textAlign: 'left', marginTop: 16 }}>
             <strong>Qué incluye tu app de repartidor:</strong>
             <ul className="dl-note" style={{ paddingLeft: 18, margin: '8px 0 0' }}>
-              <li><CheckCircle2 size={14} style={{ display: 'inline', verticalAlign: '-2px' }} /> <strong>$36 MXN garantizados</strong> en viajes cortos (≤ 2 km) + $6/km + $1.50/min espera.</li>
+              <li><CheckCircle2 size={14} style={{ display: 'inline', verticalAlign: '-2px' }} /> <strong>$36 MXN base prevista</strong> en viajes cortos (≤ 2 km) + $9/km adicional + $1.50/min espera.</li>
               <li><LocateFixed size={14} style={{ display: 'inline', verticalAlign: '-2px' }} /> <strong>GPS bajo demanda</strong> y apertura directa en Google Maps (sin gastar tu batería 24/7).</li>
               <li><Wallet size={14} style={{ display: 'inline', verticalAlign: '-2px' }} /> <strong>100% de tus propinas íntegras</strong> y depósitos SPEI cada <strong>martes y viernes</strong>.</li>
             </ul>

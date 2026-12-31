@@ -180,7 +180,7 @@ export default function MerchantRegistration({
       )}
 
       <div className="dl-subbox">
-        <strong>Programa México 2027 (negocios independientes por local):</strong> primeros <strong>1,000 negocios</strong> = anualidad <strong>GRATIS</strong> desde el 1 de enero de 2027 · siguientes <strong>1,000</strong> = <strong>50% desc.</strong> · siguientes <strong>3,000</strong> = <strong>25% desc.</strong>{' '}
+        <strong>Programa México 2027 (próxima activación):</strong> registro gratuito; Anual Fundador $3,600 + IVA. Primeros <strong>1,000 negocios verificados: $1,440 + IVA ($1,670.40 total)</strong>, sujeto a cupo y verificación. Este formulario no activa ni cobra una anualidad.{' '}
         (Cadenas grandes: <Link to="/enterprise/contact">Geobooker Empresas</Link>).{' '}
         <Link to="/deliapp/lanzamiento">Ver comparativa y kit comercial</Link>.
       </div>
@@ -383,8 +383,7 @@ export default function MerchantRegistration({
           <div className="dl-subbox">
             <strong>Plan C Híbrido y liquidación semanal</strong>
             <p className="dl-note">
-              Registro web gratuito. Cuota comercial del <strong>5% sobre venta de alimentos entregados</strong> topada a <strong>$3,600 MXN/año</strong> (IVA incl.) por sucursal (luego 0%).
-              Primeras <strong>30 sucursales fundadoras</strong> reciben hasta <strong>$600 MXN o 60 días</strong> bonificados. Corte dominical, estado de cuenta el lunes y depósito SPEI el <strong>miércoles</strong>.{' '}
+              Registro web gratuito. Condiciones previstas: plan base 0% sobre platillos. Plan C opcional <strong>5% + IVA sobre alimentos entregados y pagados</strong>, tope anual <strong>$3,600 + IVA ($4,176 total)</strong> por sucursal. Fundador prepagado incluye Plan C sin cargo adicional del 5%. Pagos previstos martes y viernes; pendientes de habilitación y conciliación.{' '}
               <Link to="/deliapp/tarifas">Consultar detalle de tarifas y reglas SAT</Link>.
             </p>
           </div>

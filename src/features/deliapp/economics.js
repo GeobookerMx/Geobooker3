@@ -3,6 +3,8 @@
  * Pure JS (isomorphic: used in UI and Node test suite). All monetary inputs/outputs in MXN cents.
  */
 
+import { quoteMxVat, founderQuote, discountMinor, computeDeliveredPlanC, FOUNDER_ANNUAL_BASE, FOUNDER_LAUNCH_DISCOUNT_PCT, PLAN_C_CAP_BASE, LAUNCH_YEAR_START } from '../../config/commercial2027.js';
+
 export const PILOT_PAYMENT_METHODS = {
   cash: 'Efectivo en entrega',
   transfer_pilot: 'Transferencia / SPEI verificado',
@@ -25,11 +27,11 @@ export const PAYOUT_CALENDAR = {
     }
   ],
   merchant: {
-    window: 'Lunes 00:00 – Domingo 23:59 (CDMX)',
-    statementDay: 'Lunes (estado de cuenta por folio)',
-    depositDay: 'Miércoles (SPEI a CLABE del comercio)',
-    planLabel: 'Plan C Híbrido: 5% sobre venta de alimentos entregados, topado a $3,600 MXN/año (IVA incluido) por sucursal; 0% el resto del año contractual.',
-    founderLabel: 'Promo Fundadores (primeras 30 sucursales verificadas): bonificación de hasta $600 MXN o 60 días desde activación.'
+    window: 'Cortes martes y viernes (CDMX), sujetos a conciliación',
+    statementDay: 'Estado de cuenta por folio antes del depósito',
+    depositDay: 'Martes y viernes (programa previsto, pendiente validación)',
+    planLabel: 'Plan base: 0% sobre platillos. Plan C opcional: 5% + IVA sobre alimentos entregados y pagados, tope anual $3,600 + IVA ($4,176 total).',
+    founderLabel: 'Anual Fundador: $3,600 + IVA; primeros 1,000 negocios verificados en México durante 2027, $1,440 + IVA ($1,670.40 total). Incluye Premium y Plan C prepagado, sin otro 5%.'
   },
   geobookerAccountant: {
     window: 'Día 1 al último día del mes calendario (America/Mexico_City)',
@@ -60,92 +62,26 @@ export const SAT_WITHHOLDING_RATES = {
   merchantWithoutRfc: { isr: 0.20, iva: 0.16, label: 'Sin RFC (20% ISR + 16% IVA)' }
 };
 
+const founderLaunchBase = discountMinor(FOUNDER_ANNUAL_BASE, FOUNDER_LAUNCH_DISCOUNT_PCT);
 export const LAUNCH_2027_TIERS = [
-  {
-    code: 'tier_1_free_2027',
-    range: 'Primeros 1,000 negocios MX',
-    discountPct: 100,
-    annualCents: 0,
-    effectiveFrom: '2027-01-01',
-    summary: 'Anualidad 100% GRATIS a partir del 1 de enero de 2027 + pin opcional en el mapa de Geobooker.'
-  },
-  {
-    code: 'tier_2_50pct',
-    range: 'Siguientes 1,000 negocios (#1,001–#2,000)',
-    discountPct: 50,
-    annualCents: 180000,
-    effectiveFrom: '2027-01-01',
-    summary: '50% de descuento en la suscripción anual ($1,800 MXN/año IVA incl.) por local.'
-  },
-  {
-    code: 'tier_3_25pct',
-    range: 'Siguientes 3,000 negocios (#2,001–#5,000)',
-    discountPct: 25,
-    annualCents: 270000,
-    effectiveFrom: '2027-01-01',
-    summary: '25% de descuento en la suscripción anual ($2,700 MXN/año IVA incl.) por local.'
-  }
+  { code: 'founder_2027', range: 'Primeros 1,000 negocios MX verificados', discountPct: 60,
+    annualCents: founderLaunchBase, totalCents: quoteMxVat(founderLaunchBase).totalMinor,
+    summary: 'Oferta 2027 sujeta a cupo y verificación. Premium y Plan C prepagado por 12 meses; sin otro 5%.' }
 ];
 
-/**
- * Evaluates the Mexico 2027 annual subscription launch tier per independent branch.
- * Large chains are routed to Geobooker Empresas (custom volume packages & alliances).
- */
-export function computeAnnualLaunchTier({
-  registrationRank = 1,
-  isLargeChain = false,
-  baseAnnualCents = 360000
-} = {}) {
-  if (isLargeChain) {
-    return {
-      code: 'geobooker_empresas',
-      discountPct: 0,
-      annualCents: null,
-      isEnterprise: true,
-      label: 'Geobooker Empresas · Paquetes por volumen y alianzas comerciales'
-    };
-  }
-  const rank = Math.max(1, Math.round(Number(registrationRank) || 1));
-  if (rank <= 1000) {
-    return {
-      code: 'tier_1_free_2027',
-      discountPct: 100,
-      annualCents: 0,
-      isEnterprise: false,
-      label: 'Tramo 1 (Primeros 1,000 MX) · Anualidad GRATIS desde 1 ene 2027'
-    };
-  }
-  if (rank <= 2000) {
-    return {
-      code: 'tier_2_50pct',
-      discountPct: 50,
-      annualCents: Math.round(baseAnnualCents * 0.5),
-      isEnterprise: false,
-      label: 'Tramo 2 (#1,001–#2,000 MX) · 50% de descuento anual'
-    };
-  }
-  if (rank <= 5000) {
-    return {
-      code: 'tier_3_25pct',
-      discountPct: 25,
-      annualCents: Math.round(baseAnnualCents * 0.75),
-      isEnterprise: false,
-      label: 'Tramo 3 (#2,001–#5,000 MX) · 25% de descuento anual'
-    };
-  }
-  return {
-    code: 'standard_plan_c',
-    discountPct: 0,
-    annualCents: baseAnnualCents,
-    isEnterprise: false,
-    label: 'Tarifa estándar Plan C ($3,600 MXN/año IVA incl.)'
-  };
+// Illustrative only; authorization and verified rank must come from server.
+export function computeAnnualLaunchTier({ registrationRank, isLargeChain = false, now = LAUNCH_YEAR_START } = {}) {
+  if (isLargeChain) return { code:'geobooker_empresas', discountPct:0, annualCents:null, isEnterprise:true, eligible:false };
+  const result=founderQuote({verifiedRank:registrationRank,now});
+  return result.eligible
+    ? {code:'founder_2027', discountPct:result.discountPct, annualCents:result.quote.baseMinor, totalCents:result.quote.totalMinor, eligible:true,isEnterprise:false}
+    : {code:'founder_not_eligible', discountPct:0, annualCents:null,totalCents:null,eligible:false,isEnterprise:false};
 }
 
 export const formatMXN = (cents) =>
   new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format((Number(cents) || 0) / 100);
 
-export const DELIAPP_TERMS_VERSION = '2026-12-18-mx-v1';
+export const DELIAPP_TERMS_VERSION = '2027-mx-estimacion-v1';
 
 /**
  * Public order estimate for visitor/customer/courier screens.
@@ -162,18 +98,20 @@ export function computeOrderEconomics({
 } = {}) {
   const safeFood = Math.max(0, Math.round(Number(foodCents) || 0));
   const extraKm = Math.max(0, Number(km || 0) - 2);
-  const extraApproach = Math.max(0, Number(approachKm || 0) - 1);
+  // Approach requires independent route validation, not an automatic extra charge.
   const extraWait = Math.max(0, Number(waitMinutes || 0) - 5);
   const safeTip = Math.max(0, Math.round(Number(tipCents) || 0));
   const safeExpense = Math.max(0, Math.round(Number(expenseCents) || 0));
 
-  const routePayCents = 3600 + Math.round(extraKm * 600 + extraApproach * 400);
+  const routePayCents = 3600 + Math.round(extraKm * 900);
   const waitPayCents = Math.round(extraWait * 150);
   const courierPayBeforeTipCents = routePayCents + waitPayCents;
   const courierTotalWithTipCents = courierPayBeforeTipCents + safeTip;
   const courierNetAfterUserExpensesCents = Math.max(0, courierTotalWithTipCents - safeExpense);
 
-  const serviceFeeCents = Math.round(safeFood * 0.06);
+  const serviceBaseCents = Math.round(safeFood * 0.06);
+  const serviceTax = quoteMxVat(serviceBaseCents);
+  const serviceFeeCents = serviceTax.totalMinor;
   const deliveryFeeCents = 5500 + Math.round(extraKm * 1000);
   const chargesCents = deliveryFeeCents + serviceFeeCents;
   const customerTotalCents = safeFood + chargesCents + safeTip;
@@ -188,6 +126,8 @@ export function computeOrderEconomics({
     courierTotalWithTipCents,
     courierNetAfterUserExpensesCents,
     serviceFeeCents,
+    serviceBaseCents,
+    serviceVatCents: serviceTax.vatMinor,
     deliveryFeeCents,
     chargesCents,
     customerTotalCents
@@ -195,37 +135,17 @@ export function computeOrderEconomics({
 }
 
 /**
- * Computes Plan C hybrid fee (5% up to $3,600 MXN/yr IVA incl.) + Founders credit ($600 / 60 days).
+ * Example only. Fiscal and payment authority is the server.
+ * Base and prepaid Founder do not accrue a second Plan C charge.
  */
-export function computeMerchantPlanCFee({
-  deliveredFoodCents = 0,
-  annualFeeAccruedCents = 0,
-  annualCapCents = 360000,
-  commercialRate = 0.05,
-  isFounder = false,
-  founderCreditRemainingCents = 60000,
-  founderExpired = false
-} = {}) {
-  const safeFood = Math.max(0, Math.round(deliveredFoodCents));
-  const rawFeeCents = Math.round(safeFood * commercialRate);
-  const capRemainingBefore = Math.max(0, annualCapCents - annualFeeAccruedCents);
-  const cappedFeeCents = Math.min(rawFeeCents, capRemainingBefore);
-
-  const usableFounderCredit =
-    isFounder && !founderExpired ? Math.min(cappedFeeCents, Math.max(0, founderCreditRemainingCents)) : 0;
-
-  const netChargedToMerchantCents = Math.max(0, cappedFeeCents - usableFounderCredit);
-  const newAccruedCents = Math.min(annualCapCents, annualFeeAccruedCents + cappedFeeCents);
-
-  return {
-    rawFeeCents,
-    cappedFeeCents,
-    founderCreditAppliedCents: usableFounderCredit,
-    netChargedToMerchantCents,
-    newAccruedCents,
-    remainingAnnualCapCents: Math.max(0, annualCapCents - newAccruedCents),
-    capReached: newAccruedCents >= annualCapCents
-  };
+export function computeMerchantPlanCFee({ deliveredFoodCents = 0, annualFeeAccruedCents = 0, plan = 'plan_c' } = {}) {
+  const food=Math.max(0,Math.round(deliveredFoodCents));
+  const accrued=Math.min(PLAN_C_CAP_BASE,Math.max(0,Math.round(annualFeeAccruedCents)));
+  const fee=computeDeliveredPlanC({foodBaseMinor:food,accruedBaseMinor:accrued,delivered:true,plan});
+  const newAccruedCents=accrued+fee.baseMinor;
+  return {cappedFeeCents:fee.baseMinor,vatCents:fee.vatMinor,netChargedToMerchantCents:fee.totalMinor,
+    newAccruedCents, remainingAnnualCapCents:plan==='plan_c'?PLAN_C_CAP_BASE-newAccruedCents:0,
+    capReached:plan==='plan_c'&&newAccruedCents===PLAN_C_CAP_BASE};
 }
 
 /**

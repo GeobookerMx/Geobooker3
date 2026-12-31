@@ -429,19 +429,8 @@ export async function createPilotOrder({
   distanceKm = 2,
   cashChangeForCents = null
 }) {
-  const { data, error } = await supabase.rpc('deliapp_create_pilot_order', {
-    p_merchant_id: merchantId,
-    p_items: items,
-    p_fulfillment_mode: fulfillmentMode,
-    p_payment_method: paymentMethod,
-    p_tip_cents: Math.max(0, Math.round(Number(tipCents || 0))),
-    p_delivery_address: deliveryAddress || null,
-    p_delivery_notes: deliveryNotes || null,
-    p_distance_km: Number(distanceKm || 2),
-    p_cash_change_for_cents: cashChangeForCents ? Math.round(Number(cashChangeForCents)) : null
-  });
-  if (error) throw error;
-  return data;
+  // Do not authorize a real order from a client-declared distance/payment.
+  throw new Error('Pedidos reales pendientes de habilitación de cotización y pago verificado.');
 }
 
 export async function fetchMyCustomerOrders(userId) {

@@ -122,9 +122,7 @@ export default function DeliClientOrder({ user, fallbackNode }) {
     return (
       <>
         <div className="dl-msg">
-          <strong>DeliApp listo para recibir pedidos:</strong> Cuando apruebes el primer restaurante en{' '}
-          <Link to="/admin/deliapp">Panel Admin &rarr; DeliApp Hub</Link> y abra su cocina digital,
-          aparecerá automáticamente aquí para pedidos reales en efectivo o SPEI. Mientras tanto puedes explorar la vista de ejemplo:
+          <strong>Vista de ejemplo DeliApp:</strong> puedes explorar un menú y simular un pedido. Esta muestra no confirma cobertura ni crea pedidos reales. La activación requiere comercios y repartidores verificados, cotización y pago habilitados.
         </div>
         {fallbackNode}
       </>
@@ -141,7 +139,7 @@ export default function DeliClientOrder({ user, fallbackNode }) {
           <h1>{activeMerchant.branch_name}</h1>
           <p>
             <Clock size={16} /> ~{activeMerchant.prep_time_minutes || 25} min ·{' '}
-            {activeMerchant.kitchen_open ? 'Cocina abierta para pedidos' : 'Cocina cerrada'}
+            {activeMerchant.kitchen_open ? 'Cocina marcada abierta · pedidos reales aún no habilitados' : 'Cocina cerrada'}
           </p>
           <p>
             <MapPin size={16} /> {activeMerchant.public_area_label}
@@ -151,12 +149,12 @@ export default function DeliClientOrder({ user, fallbackNode }) {
 
       <div className="dl-guide-strip" aria-label="Cómo funciona tu pedido">
         <div className="dl-guide-step">
-          <strong>1. Arma tu pedido</strong>
+          <strong>1. Arma tu pedido de ejemplo</strong>
           Agrega tus platillos con los botones + y − al precio real de mostrador.
         </div>
         <div className="dl-guide-step">
           <strong>2. Elige entrega y pago</strong>
-          Domicilio o recoger en tienda · Efectivo (indica si ocupas cambio) o SPEI.
+          Explora las modalidades previstas de domicilio o recogida. No se cobrará ni confirmará un pedido.
         </div>
         <div className="dl-guide-step">
           <strong>3. Recibe con tu PIN</strong>

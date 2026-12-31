@@ -96,9 +96,9 @@ function Checkout({ data, act, busy }) {
     <>
       <div className="dl-hero">
         <div>
-          <small>COACALCO · COCINA MEXICANA</small>
+          <small>DEMO · COCINA MEXICANA</small>
           <h1>{shop.name}</h1>
-          <p><Clock size={16} /> {shop.eta}　·　{data.open ? 'Abierto para pedidos' : 'Cocina digital cerrada'}</p>
+          <p><Clock size={16} /> {shop.eta}　·　{data.open ? 'Cocina de ejemplo abierta' : 'Cocina de ejemplo cerrada'}</p>
         </div>
       </div>
       <div className="dl-cols">

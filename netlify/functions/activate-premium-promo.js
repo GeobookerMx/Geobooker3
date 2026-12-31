@@ -54,8 +54,24 @@ exports.handler = async (event) => {
         updated_at: now
       })
       .eq('id', user.id)
+      // Never shorten an existing entitlement (including one from a paid renewal).
+      .or(`premium_until.is.null,premium_until.lt.${PREMIUM_PROMO_UNTIL}`)
       .select('id, is_premium, is_premium_owner, premium_until')
       .maybeSingle();
+
+    // An existing entitlement equal to or longer than this offer is left intact.
+    if (!error && !profile) {
+      const current = await supabase
+        .from('user_profiles')
+        .select('id, is_premium, is_premium_owner, premium_until')
+        .eq('id', user.id)
+        .maybeSingle();
+      profile = current.data;
+      error = current.error;
+      if (profile && (!profile.is_premium || !profile.is_premium_owner)) {
+        throw Object.assign(new Error('Existing Premium entitlement requires review'), { statusCode: 409 });
+      }
+    }
 
     // Algunos registros antiguos o creados durante una incidencia del trigger
     // de Auth pueden no tener todavia su fila en user_profiles. La promocion no

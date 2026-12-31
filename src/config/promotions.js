@@ -3,7 +3,8 @@
 
 export const PROMOTIONS = {
     // Fecha límite para Premium gratis (formato ISO)
-    PREMIUM_FREE_UNTIL: '2027-01-01',
+    // Exclusive cutoff: midnight after 4 April in Mexico City.
+    PREMIUM_FREE_UNTIL: '2027-04-05T06:00:00.000Z',
 
     // Requisitos para obtener 2 negocios gratis
     REFERRAL_BONUS: {
@@ -35,18 +36,17 @@ export const PREMIUM_PROMO_COPY = {
  * Verifica si la promoción de Premium gratis está activa
  * @returns {boolean}
  */
-export const isPremiumPromoActive = () => {
+export const isPremiumPromoActive = (now = new Date()) => {
     const deadline = new Date(PROMOTIONS.PREMIUM_FREE_UNTIL);
-    return new Date() < deadline;
+    return now < deadline;
 };
 
 /**
  * Obtiene días restantes de la promoción
  * @returns {number}
  */
-export const getDaysRemaining = () => {
+export const getDaysRemaining = (now = new Date()) => {
     const deadline = new Date(PROMOTIONS.PREMIUM_FREE_UNTIL);
-    const now = new Date();
     const diffTime = deadline - now;
     return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 };
@@ -70,7 +70,8 @@ export const getPromoMessage = (locale = 'es-MX') => {
 };
 
 export const getPremiumPromoDeadlineLabel = (locale = 'es-MX') =>
-    new Date(PROMOTIONS.PREMIUM_FREE_UNTIL).toLocaleDateString(locale, {
+    new Date(new Date(PROMOTIONS.PREMIUM_FREE_UNTIL).getTime() - 1).toLocaleDateString(locale, {
+        timeZone: 'America/Mexico_City',
         day: 'numeric',
         month: 'long',
         year: 'numeric'

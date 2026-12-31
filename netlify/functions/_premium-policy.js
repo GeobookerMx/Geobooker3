@@ -1,4 +1,6 @@
-const PREMIUM_PROMO_UNTIL = process.env.PREMIUM_FREE_UNTIL || '2027-01-01T00:00:00.000Z';
+// Keep this server-enforced cutoff aligned with src/config/promotions.js.
+// A stale deployment environment value must not silently end the public offer early.
+const PREMIUM_PROMO_UNTIL = '2027-04-05T06:00:00.000Z';
 const PREMIUM_TRIAL_CHARGE_MXN = Number(process.env.PREMIUM_TRIAL_CHARGE_MXN || 10);
 const PREMIUM_TRIAL_MONTHS = Number(process.env.PREMIUM_TRIAL_MONTHS || 3);
 

@@ -86,10 +86,9 @@ export async function handler(event) {
                 includeWebResults: false,
                 maxReviews: 0,
                 maxImages: 0,
-                skipClosedPlaces: true,
-                // Añadir coordenadas aproximadas para ubicaciones comunes que causan ambigüedad
-                ...(location.toLowerCase().includes('manchester') && !location.toLowerCase().includes('usa') && !location.toLowerCase().includes('new hampshire')
-                    ? { searchMatching: 'google' } : {})
+                // Apify defaults to searchMatching=all. Never send a city-specific
+                // unsupported enum; locationQuery handles geographic context.
+                skipClosedPlaces: true
             };
 
             console.log(`🚀 Starting: "${searchQuery}" in ${location}`);

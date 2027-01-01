@@ -1,4 +1,5 @@
 const DEFAULT_BASE_URL = 'https://geobooker.com.mx';
+const EMAIL_LOGO_URL = `${DEFAULT_BASE_URL}/assets/email/geobooker-logo-color-negro.png`;
 const DEFAULT_ANDROID_URL = 'https://play.google.com/store/apps/details?id=com.geobooker.app&hl=es_MX';
 const DEFAULT_IOS_URL = 'https://apps.apple.com/mx/app/geobooker-cerca-de-ti/id6758590506';
 const WHATSAPP_PARTNER_PHONE = '525526702368';
@@ -116,7 +117,7 @@ function buildFooter({ companyName = 'tu empresa', unsubscribeUrl = null } = {})
         <div class="gb-footer">
             <div class="gb-footer-brand">
                 <img
-                    src="https://geobooker.com.mx/images/geobooker-logo-horizontal-new.png"
+                    src="${EMAIL_LOGO_URL}"
                     alt="Geobooker"
                     class="gb-footer-logo"
                 />
